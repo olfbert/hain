@@ -1,0 +1,51 @@
+# HAIN
+
+> Tags stehen die Tore offen. Nach dem Gong gehört das Labyrinth den Klirrern.
+
+Koop-Labyrinthspiel fürs Handy, in 3D, für einen bis sechs Läufer.
+
+**Spielen:** https://olfbert.github.io/hain/
+
+![Der Hain am Nachmittag](bilder/hain.jpg)
+
+## Worum es geht
+
+Ihr sitzt auf einer Lichtung fest, umgeben von 13 Meter hohen Mauern. Am Tag sammelt ihr, baut und erkundet. Eine Minute vor Sonnenuntergang schlägt der Gong, dann schließen sich die vier Tore. Wer draußen bleibt, muss die Nacht überstehen.
+
+- **Tag:** Holz hacken, Stein brechen, Fasern schneiden, Rüben anbauen. An der Werkbank entstehen Fackeln, Speere, Verbände, Klapperdosen, Laufschuhe und ein großer Rucksack. Fünf Bauten: Schlafhütte, zweites Beet, Steinofen, Wachturm, Schmiede.
+- **Labyrinth:** 39 × 39 Felder in acht Sektoren, jeder mit eigenem Zeichen. Beim Laufen zeichnest du automatisch eine Karte, am Kartentisch klebst du deine Blätter ein.
+- **Nacht:** Mauern verschieben sich, ein Sektor bekommt ganz neue Gänge. Die Klirrer, rostige Uhrwerk-Spinnen, hören dich rennen und sehen dein Licht. Im blühenden Efeu bist du sicher, solange dich keiner hineinschlüpfen sieht.
+- **Ausbruch:** Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Wer dieses Muster kennt, die drei Hebel umgelegt und das letzte Tor gefunden hat, gibt es am Pult ein und muss 50 Sekunden durchhalten.
+
+Wer allein spielt, bekommt Mira und Tamo als Helfer im Hain.
+
+![Nachts im Labyrinth](bilder/nacht.jpg)
+
+## Zusammen spielen
+
+Pause → „Freunde einladen“ → Code ansagen oder Link schicken. Die Verbindung läuft direkt von Gerät zu Gerät (WebRTC über PeerJS). Der Gastgeber rechnet und speichert; der Raum ist offen, solange sein Spiel läuft. Inventar und Fortschritt der Gäste liegen in seiner Welt. Gäste können sich eine Kopie der Welt sichern.
+
+## Speichern
+
+Automatisch alle 25 Sekunden und bei jedem Tag- und Nachtwechsel, im Browser (IndexedDB). Beliebig viele Welten.
+
+## Steuerung
+
+| | Handy | Computer |
+|---|---|---|
+| Laufen | links ziehen | WASD |
+| Sprinten / Schleichen | weit / wenig ziehen | Umschalt / C |
+| Umsehen | rechts wischen | Maus |
+| Handeln | großer Knopf, halten zum Weitermachen | E |
+| Zustechen | Speer-Knopf | Linksklick oder F |
+| Fackel, Kreidepfeil | eigene Knöpfe | Q, K |
+| Verband, Klapperdose | eigene Knöpfe | H, G |
+| Karte | Minikarte antippen | M |
+
+![Im Efeu versteckt](bilder/versteck.jpg)
+
+## Technik
+
+Eine einzige `index.html` ohne Build-Schritt. three.js und PeerJS kommen vom CDN. Mauern, Texturen, Figuren, Klirrer und alle Klänge entstehen im Code.
+
+Natur-Modelle: [Quaternius – Stylized Nature MegaKit](https://quaternius.com) (CC0). Schriften: Grenze und Grenze Gotisch (SIL Open Font License).
