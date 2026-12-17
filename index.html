@@ -286,6 +286,8 @@ input[type=range]{width:100%;accent-color:#2b2118;height:32px}
 <symbol id="i-efeu" viewBox="0 0 24 24"><path d="M12 22c-.5-3-1-5-2-6.500-3 1.500-6 .5-8-1.500 1.500-.5 2-1.500 2-3C3 10 2.500 8.500 3 7c2 .5 3.500 0 4.500-1C8 4 9.500 2.500 12 2c2.500.5 4 2 4.500 4 1 1 2.500 1.500 4.500 1 .5 1.500 0 3-1 4 0 1.500.5 2.500 2 3-2 2-5 3-8 1.500-1 1.500-1.500 3.500-2 6.500z"/></symbol>
 <symbol id="i-verband" viewBox="0 0 24 24"><path d="M4 5h16v14H4zm6.500 2.500v3h-3v3h3v3h3v-3h3v-3h-3v-3z" fill-rule="evenodd"/></symbol>
 <symbol id="i-dose" viewBox="0 0 24 24"><path d="M6 5c0-3 12-3 12 0v14c0 3-12 3-12 0zm2 1c2 1.200 6 1.200 8 0-2-1.200-6-1.200-8 0zM1 8l3 1.500M1 15l3-1M23 8l-3 1.500M23 15l-3-1" stroke="currentColor" stroke-width="1.600"/></symbol>
+<symbol id="i-turm" viewBox="0 0 24 24"><path d="M12 1l7 5H5zM6 7h12v4H6zM8 12h2l-1.500 11h-2.500zM14 12h2l2 11h-2.500zM9.500 15h5v1.600h-5zM9 19h6v1.600H9z"/></symbol>
+<symbol id="i-rohr" viewBox="0 0 24 24"><path d="M2 12.500 13 5l3 4.600L5 17zM14.500 4l4-2.500 4 6-4 2.600zM9.500 15.500l2-1.300L16 22h-2.500l-3-4.500L8 23H5.500z"/></symbol>
 <symbol id="i-fang" viewBox="0 0 24 24"><path d="M12 3c5.500 0 10 4.500 10 10v2h-3.200v-2.300l-2 2-1.200-3.200-2 2.600L12 11l-1.600 3.100-2-2.600-1.200 3.200-2-2V15H2v-2C2 7.500 6.500 3 12 3zM1 17h22v3.500H1z"/></symbol>
 <symbol id="i-kreide" viewBox="0 0 24 24"><path d="M4 12 16 3v5h5v8h-5v5z" transform="rotate(180 12 12)"/></symbol>
 <symbol id="i-schuh" viewBox="0 0 24 24"><path d="M3 5h6l1 4c3 3 6 4 10 4.500 1.500.3 2 1.500 2 3.500H3zM3 18.500h19V21H3z"/></symbol>
@@ -309,7 +311,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const VERSION = '1.3', NETV = 3;
+const VERSION = '1.4', NETV = 4;
 const $ = (s) => document.querySelector(s);
 const PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -346,7 +348,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('hain.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('hain.' + k, JSON.stringify(v)); } catch (e) { } },
 };
-const CFG = Object.assign({ name: '', col: Math.floor(Math.random() * 8), look: Math.floor(Math.random() * 6), q: 'auto', vol: 0.8, sens: 1, ego: false, geheim: uid(16) }, LS.get('cfg', {}));
+const CFG = Object.assign({ name: '', col: Math.floor(Math.random() * 8), look: Math.floor(Math.random() * 6), q: 'auto', vol: 0.8, sens: 1, ego: false, dreh: false, geheim: uid(16) }, LS.get('cfg', {}));
 const pidOf = (s) => 'p' + hash(...[...String(s)].map((c) => c.charCodeAt(0))).toString(36) + hash(...[...String(s)].map((c) => c.charCodeAt(0) * 7 + 3)).toString(36);   // öffentliche Kennung aus dem geheimen Geräteschlüssel
 CFG.key = pidOf(CFG.geheim);
 const saveCfg = () => LS.set('cfg', CFG);
@@ -372,7 +374,7 @@ const BAUTEN = [
   { id: 'huette', n: 'Schlafhütte', x: -14, z: 12, r: 3.4, c: { holz: 12, faser: 6 }, d: 'Wer hier schläft, wacht ganz erholt auf.' },
   { id: 'garten', n: 'Zweites Beet', x: 19, z: 22, r: 2.6, c: { holz: 8, stein: 4 }, d: 'Vier weitere Pflanzplätze.' },
   { id: 'kueche', n: 'Steinofen', x: 8, z: 9, r: 1.9, c: { stein: 10, holz: 6 }, d: 'Mahlzeiten machen doppelt satt.' },
-  { id: 'turm', n: 'Wachturm', x: 14, z: -13, r: 2.6, c: { holz: 18, stein: 8, metall: 2 }, d: 'Leuchtfeuer über den Mauern. Nachts sieht man, welcher Sektor wandert.' },
+  { id: 'turm', n: 'Wachturm', x: 14, z: -13, r: 2.6, c: { holz: 18, stein: 8, metall: 2 }, d: 'Klettere hinauf und schau weit ins Labyrinth. Nachts siehst du, welcher Sektor wandert.' },
   { id: 'schmiede', n: 'Schmiede', x: -16, z: -6, r: 2.6, c: { stein: 14, metall: 6 }, d: 'Hier entstehen Eisenspeere.' },
 ];
 const bautDef = (id) => BAUTEN.find((b) => b.id === id);
@@ -890,14 +892,14 @@ const hemi = new THREE.HemisphereLight(0xb8cfe0, 0x55523c, 1.2); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xfff0d0, 3); scene.add(sun, sun.target);
 sun.castShadow = true; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05;
 Object.assign(sun.shadow.camera, { near: 1, far: 190 });
-const LIGHTS = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffa050, 0, 17, 1.15); scene.add(l); return l; });   // wandern zu den nächsten Feuern
+const LIGHTS = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffa050, 0, 17, 1.15); scene.add(l); return l; });   // wandern zu den nächsten Feuern
 const lightSrc = [];               // {x,y,z,col,int,r} – wird jedes Bild neu gefüllt
-function placeLights(px, pz) {
-  lightSrc.sort((a, b) => (dist2(a.x, a.z, px, pz) - a.int * .03) - (dist2(b.x, b.z, px, pz) - b.int * .03));
-  for (let i = 0; i < LIGHTS.length; i++) {
-    const s = lightSrc[i], l = LIGHTS[i]; if (!s || dist2(s.x, s.z, px, pz) > 60) { l.intensity = 0; continue; }
+function placeLights(px, pz) {                     // die nächsten Feuer bekommen echtes Licht, das fernste davon blendet weich aus
+  for (const s of lightSrc) s.q = dist2(s.x, s.z, px, pz) - s.int * .03; lightSrc.sort((a, b) => a.q - b.q); const L = LIGHTS[3].visible ? 4 : 3, cut = lightSrc[L] ? lightSrc[L].q : 1e9;
+  for (let i = 0; i < L; i++) {
+    const s = lightSrc[i], l = LIGHTS[i]; if (!s || s.q > 60) { l.intensity = 0; continue; }
     const fl = s.flick === 0 ? 1 : .88 + .12 * Math.sin(U.time.value * 11 + i * 5 + s.x) * Math.sin(U.time.value * 17.3 + i);
-    l.position.set(s.x, s.y, s.z); l.color.setHex(s.col); l.intensity = s.int * fl * .42; l.distance = s.r;
+    l.position.set(s.x, s.y, s.z); l.color.setHex(s.col); l.intensity = s.int * fl * .42 * clamp((cut - s.q) / 4, 0, 1) * clamp((60 - s.q) / 12, 0, 1); l.distance = s.r;
   }
   lightSrc.length = 0;
 }
@@ -955,22 +957,25 @@ function setEnv(phase, f, focus) {                   // f = Anteil der Phase 0�
   const p = _pal;
   U.sunDir.value.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el) * .8 + .18).normalize();
   sun.color.copy(p[0]); let si = p[1]; if (phase === 'night') si *= clamp(Math.abs((f < .5 ? smooth(0, .1, f) : smooth(.9, 1, f)) - .5) * 3.2, 0, 1); sun.intensity = si;
-  hemi.color.copy(p[2]); hemi.groundColor.copy(p[3]); hemi.intensity = p[4];
+  const dk = W && W.opts && phase === 'night' ? W.opts.dunkel / 100 : 0, dm = lerp(1, Math.exp(-dk * 3.3), nk), hoch = turmBlick();      // dk = eingestellte Dunkelheit
+  sun.intensity *= lerp(1, Math.exp(-dk * 2.7), nk); hemi.color.copy(p[2]); hemi.groundColor.copy(p[3]); hemi.intensity = p[4] * dm;
   SRGB(p[5], skyU.top.value); SRGB(p[6], skyU.hor.value); SRGB(p[0], skyU.sunC.value); SRGB(p[11], skyU.cloud.value);
-  scene.fog.color.copy(p[7]); SRGB(p[8], U.fogSun.value); scene.fog.density = p[9]; U.mist.value = p[10];
+  scene.fog.color.copy(p[7]); SRGB(p[8], U.fogSun.value); scene.fog.density = p[9] * lerp(1, .36, hoch); U.mist.value = p[10] * (1 - hoch * .8);
+  if (dk && nk) { const h = lerp(1, Math.exp(-dk * 1.5), nk), v = lerp(1, Math.exp(-dk * 2.3), nk); skyU.top.value.multiplyScalar(h); skyU.hor.value.multiplyScalar(h); skyU.cloud.value.multiplyScalar(h); skyU.sunC.value.multiplyScalar(h); U.fogSun.value.multiplyScalar(v); scene.fog.color.multiplyScalar(v * v); }
   U.night.value = nk; ENV.night = nk; ENV.f = f; ENV.el = el;
-  renderer.toneMappingExposure = lerp(.97, 1.22, nk);
+  renderer.toneMappingExposure = lerp(.97, lerp(1.22, 1.08, dk), nk);
   // Schattenkamera folgt dem Spieler, auf Texel gerastet
-  const R = Q.shadowR, t = sun.target.position, tex = 2 * R / Q.shadow;
+  const R = hoch > .5 ? 125 : Q.shadowR, sc = sun.shadow.camera; if (sc.right !== R) { sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.far = hoch > .5 ? 420 : 190; sc.updateProjectionMatrix(); }
+  const t = sun.target.position, tex = 2 * R / Q.shadow;
   t.set(Math.round(focus.x / tex) * tex, 0, Math.round(focus.z / tex) * tex);
-  sun.position.copy(t).addScaledVector(U.sunDir.value, 95);
+  sun.position.copy(t).addScaledVector(U.sunDir.value, hoch > .5 ? 200 : 95);
 }
 // ---------- Qualität ----------
 const Q = { level: 2, shadow: 2048, shadowR: 46, grass: 1, dpr: 2, every: 1 };
 function setQuality(q) {
   const lv = q === 'auto' ? (Math.min(screen.width, screen.height) < 360 ? 1 : 2) : { niedrig: 0, mittel: 1, hoch: 2 }[q];
   Object.assign(Q, [{ level: 0, shadow: 512, shadowR: 30, grass: .3, dpr: 1.1, every: 3 }, { level: 1, shadow: 1024, shadowR: 38, grass: .65, dpr: 1.5, every: 2 }, { level: 2, shadow: 2048, shadowR: 46, grass: 1, dpr: 2, every: 1 }][lv]);
-  sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  LIGHTS[3].visible = Q.level === 2; sun.castShadow = true; sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } renderer.shadowMap.needsUpdate = true;
   const c = sun.shadow.camera; c.left = c.bottom = -Q.shadowR; c.right = c.top = Q.shadowR; c.updateProjectionMatrix();
   Q.cur = Math.min(Q.dpr, devicePixelRatio || 1); renderer.setPixelRatio(Q.cur); if (typeof grassMeshes !== 'undefined') for (const g of grassMeshes) g.count = Math.floor(g.userData.n * Q.grass);
   resize();
@@ -978,7 +983,7 @@ function setQuality(q) {
 let PORTRAIT = false, VH = innerHeight;
 function resize() {
   const w = innerWidth, h = VH = window.vollHoehe(); PORTRAIT = h > w; renderer.setSize(w, h, false);
-  camera.aspect = w / h; camera.fov = PORTRAIT ? 70 : 56; camera.updateProjectionMatrix();
+  camera.aspect = w / h; camera.fov = FOV0 = PORTRAIT ? 70 : 56; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); for (const k of ['orientationchange', 'pageshow', 'focus']) addEventListener(k, () => { resize(); setTimeout(resize, 350); setTimeout(resize, 1200); });
 // Auflösung passt sich der Bildrate an
@@ -1272,7 +1277,7 @@ function buildClutter() {
     for (const m of ms) bound(m, ch.x, 1, ch.z, 30); cullList.push({ x: ch.x, z: ch.z, r: 30, ms, near: 46 });
   });
 }
-function cullWorld(px, pz) { const far = Q.level ? 92 : 70; for (const c of cullList) { const d = dist2(px, pz, c.x, c.z) - c.r, v = d < (c.near || far); for (const m of c.ms) m.visible = v; } }
+function cullWorld(px, pz) { const far = lerp(Q.level ? 92 : 70, 260, turmBlick()); for (const c of cullList) { const d = dist2(px, pz, c.x, c.z) - c.r, v = d < (c.near || far); for (const m of c.ms) m.visible = v; } }
 
 // ---------- Tore ----------
 function buildGates() {
@@ -1449,9 +1454,7 @@ function bauGeo(id) {
   } else if (id === 'kueche') {
     t.cyl(1.35, 1.5, .8, fels, 0, .4, 0).add(new THREE.SphereGeometry(1.15, 12, 8, 0, TAU, 0, PI / 2), '#9a8f7c', 0, .8, 0).box(.8, .62, .3, '#2a211a', 0, 1.1, 1.02).box(1.05, .16, .34, '#6f6858', 0, 1.46, 1.02).box(.6, 1.5, .6, '#86806f', 0, 2.2, -.5).box(.75, .16, .75, '#6f6858', 0, 3, -.5).cyl(.3, .26, .4, '#3c3a38', 1.5, .95, .7).cyl(.28, .3, .75, '#7a5a3a', 1.5, .37, .7);
   } else if (id === 'turm') {
-    const H = 18; for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) t.balken(x * 2, 0, z * 2, x * 1.25, H, z * 1.25, .2, woodM);
-    for (let i = 0; i < 5; i++) { const y0 = i * 3.5 + .3, y1 = y0 + 3.3, a = 2 - y0 / H * .75, b = 2 - y1 / H * .75; for (let s = 0; s < 4; s++) { const r = (x, z) => [[x, z], [-z, x], [-x, -z], [z, -x]][s]; const p = r(-a, a), q = r(b, b), w = r(a, a); t.balken(p[0], y0, p[1], q[0], y1, q[1], .075, woodD).balken(p[0], y0, p[1], w[0], y0, w[1], .09, woodM); } }
-    for (let y = .5; y < H; y += .55) t.box(.75, .07, .09, woodD, 0, y, 2.1 - y / H * .75 + .08); t.box(3.6, .16, 3.6, woodM, 0, H, 0); for (const [x, z] of [[-1.7, -1.7], [1.7, -1.7], [1.7, 1.7], [-1.7, 1.7]]) t.balken(x, H, z, x, H + 3, z, .09, woodD); for (const [w, d, x, z] of [[3.5, .07, 0, 1.7], [3.5, .07, 0, -1.7], [.07, 3.5, 1.7, 0], [.07, 3.5, -1.7, 0]]) t.box(w, .09, d, woodD, x, H + 1, z).box(w, .4, d, '#a8593c', x, H + .6, z); t.cyl(.75, .4, .6, '#3c3a38', 0, H + .5, 0).add(new THREE.ConeGeometry(2.9, 1.3, 4).rotateY(PI / 4), '#5f4630', 0, H + 3.6, 0);
+    return turmGeo();
   } else if (id === 'schmiede') {
     t.cyl(1.1, 1.25, .95, fels, -1.1, .47, -.8).cyl(.75, .75, .1, '#2a211a', -1.1, .95, -.8).box(.9, 1.9, .5, '#86806f', -1.1, 1.8, -1.6).box(.7, 2, .42, '#86806f', -1.1, 3.4, -1.6).cyl(.36, .42, .62, '#6b5136', .9, .31, .3).box(.85, .24, .34, '#4b5055', .9, .78, .3).add(new THREE.ConeGeometry(.15, .45, 8), '#4b5055', 1.5, .8, .3, 0, 0, -PI / 2).cyl(.45, .5, .85, '#7a5a3a', 1.7, .42, -1.2).cyl(.42, .42, .05, '#35525c', 1.7, .84, -1.2);
     for (const [x, z] of [[-2.3, -2], [2.4, -2], [-2.3, 1.7], [2.4, 1.7]]) t.balken(x, 0, z, x, z < 0 ? 3.2 : 2.6, z, .12, woodM); for (let i = 0; i < 5; i++) t.box(5.6, .1, 1, i % 2 ? '#6e7480' : '#5f6570', 0, 3.3 - i * .15, -2.1 + i * .95, .17); for (let i = 0; i < 4; i++) t.balken(1 + i * .28, .1, -1.95, 1.05 + i * .28, 2, -2, .03, woodD);
@@ -1459,17 +1462,17 @@ function bauGeo(id) {
   return t.geo();
 }
 function buildBau(b) {
-  const g = new THREE.Group(); g.position.set(b.x, 0, b.z); g.rotation.y = { huette: .35, garten: 0, kueche: -2.4, turm: .4, schmiede: 1.1 }[b.id]; worldG.add(g);
+  const g = new THREE.Group(); g.position.set(b.x, 0, b.z); g.rotation.y = { huette: .35, garten: 0, kueche: -2.4, turm: TURM_R, schmiede: 1.1 }[b.id]; worldG.add(g);
   const geo = bauGeo(b.id), m = new THREE.Mesh(geo, matProp); m.castShadow = m.receiveShadow = true; g.add(m);
   // Baustelle: Pflöcke, Seil, Schild
   const s = new Teile(), r = Math.min(b.r, 3), p = [[-r, -r], [r, -r], [r, r], [-r, r]]; p.forEach(([x, z], i) => { s.balken(x, 0, z, x, .75, z, .06, woodM); const q = p[(i + 1) % 4]; s.balken(x, .6, z, q[0], .6, q[1], .022, '#e0c98f'); }); s.balken(0, 0, r + .1, 0, 1.5, r + .1, .06, woodM).box(1.1, .62, .07, '#c9a878', 0, 1.35, r + .18).balken(-1, .12, -.6, 1, .12, -.4, .11, '#94714b').balken(-1, .12, -.2, 1.1, .12, -.1, .11, woodM).balken(-.9, .33, -.4, 1, .33, -.3, .11, '#94714b'); const sm = s.mesh(); g.add(sm);
   const v = { g, m, sm, n: geo.attributes.position.count, f: -1, fx: [] };
-  if (b.id === 'turm') { const f = flamme(2.1, 2.6, g, 0, 18.6, 0); f.userData.glow.scale.setScalar(13); const bm = new THREE.Mesh(new THREE.CylinderGeometry(.5, 2.6, 190, 14, 1, true).translate(0, 95, 0), BEAM(0xffa648, .3)); bm.position.y = 19; bm.renderOrder = 6; bm.frustumCulled = false; g.add(bm); v.fx.push(f, f.userData.glow, bm); }
+  if (b.id === 'turm') { const f = flamme(2.1, 2.6, g, 0, TURM_H + 6.1, 0); f.userData.glow.scale.setScalar(13); const bm = new THREE.Mesh(new THREE.CylinderGeometry(.5, 2.6, 190, 14, 1, true).translate(0, 95, 0), BEAM(0xffa648, .3)); bm.position.y = TURM_H + 6.5; bm.renderOrder = 6; bm.frustumCulled = false; g.add(bm); v.fx.push(f, f.userData.glow, bm); }
   if (b.id === 'kueche') { const f = flamme(.55, .6, g, 0, .85, 1.05); v.fx.push(f, f.userData.glow); }
   if (b.id === 'schmiede') { const f = flamme(.9, .8, g, -1.1, .95, -.8); v.fx.push(f, f.userData.glow); }
   bautVis[b.id] = v;
   if (b.id === 'huette') { const c = Math.cos(.35), sn = Math.sin(.35); for (let i = -2; i <= 2; i++) { const x = i * 1.4, z = -2.2; COL.push({ x: b.x + x * c + z * sn, z: b.z - x * sn + z * c, r: .7, on: () => bauFertig('huette') }); } for (const x of [-3, 3]) for (const z of [-1, .6]) COL.push({ x: b.x + x * c + z * sn, z: b.z - x * sn + z * c, r: .65, on: () => bauFertig('huette') }); }
-  else if (b.id !== 'garten') COL.push({ x: b.x, z: b.z, r: { kueche: 1.5, turm: 1.7, schmiede: 1.6 }[b.id], on: () => bauFertig(b.id) });
+  else if (b.id !== 'garten') COL.push({ x: b.x, z: b.z, r: { kueche: 1.5, turm: 2.1, schmiede: 1.6 }[b.id], on: () => bauFertig(b.id) });
 }
 function showBau(id, f) {                  // f = 0…1 Baufortschritt: das Haus wächst Teil für Teil
   const v = bautVis[id]; if (!v || v.f === f) return; v.f = f; v.m.geometry.setDrawRange(0, Math.floor(v.n * f / 3) * 3); v.m.visible = f > 0; v.sm.visible = f < 1; for (const o of v.fx) o.visible = f >= 1;
@@ -1628,7 +1631,7 @@ function stepFallen(dt) {
   if (ME && !titleOn) stepFallMe(dt);
 }
 function stepFallMe(dt) {
-  const p = P_(CFG.key); ME.y ||= 0; ME.fcd = Math.max(0, (ME.fcd || 0) - dt);
+  const p = P_(CFG.key); ME.y ||= 0; if (ME.turm) return stepTurm(dt); ME.fcd = Math.max(0, (ME.fcd || 0) - dt);
   if (ME.kt > 0) { ME.kt -= dt; ME.x += ME.kx * dt; ME.z += ME.kz * dt; collide(ME, .42); }
   if (ME.pit) {                                  // in der Grube: fallen, unten herumtappen
     const f = ME.pit; if (ME.y > -GT + .02) { ME.vy = (ME.vy || 0) - 17 * dt; ME.y = Math.max(-GT + .02, ME.y + ME.vy * dt); if (ME.y <= -GT + .03) { ME.vy = 0; shake = .9; SND.play('fall', ME.x, ME.z); act({ k: 'falle', id: f.id, e: 'sturz' }); } } else ME.y = -GT + .02;
@@ -1706,6 +1709,46 @@ const zuEisen = []; function eisenZu(d) { const o = new THREE.Group(); o.positio
 function stepEisenZu(dt) { for (let i = zuEisen.length - 1; i >= 0; i--) { const q = zuEisen[i]; q.t -= dt; if (q.t < .5) q.o.position.y = -(.5 - q.t) * 2; if (q.t <= 0) { worldG.remove(q.o); zuEisen.splice(i, 1); } } }
 
 // =====================================================================
+//  4d  WACHTURM – hochklettern, umsehen, Fernrohr
+// =====================================================================
+const TURM_H = 32, TURM_T = 3.4, TURM_R = .4;    // Höhe der Plattform, Kletterzeit, Drehung des Turms
+const turmDef = () => bautDef('turm');
+const turmPos = (lx, lz) => { const b = turmDef(), c = Math.cos(TURM_R), s = Math.sin(TURM_R); return [b.x + lx * c + lz * s, b.z - lx * s + lz * c]; };
+const leiterZ = (q) => lerp(2.95, 2.5, q);       // Abstand der Leiter von der Mitte, q = 0 unten … 1 oben
+const aufTurm = () => !!(ME && ME.turm && ME.turm.p === 'oben');
+function turmGeo() {
+  const t = new Teile(), H = TURM_H, n = 8, w = (y) => lerp(2.5, 1.75, y / H);
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { t.balken(x * w(0), 0, z * w(0), x * w(H), H, z * w(H), .22, woodM); t.box(.9, .5, .9, fels, x * w(0), .2, z * w(0), 0, .3); }
+  for (let i = 0; i < n; i++) { const y0 = .4 + i * (H - .6) / n, y1 = .4 + (i + 1) * (H - .6) / n - .15, a = w(y0), b = w(y1); for (let s = 0; s < 4; s++) { const r = (x, z) => [[x, z], [-z, x], [-x, -z], [z, -x]][s], p = r(-a, a), q = r(b, b), m = r(a, a); t.balken(p[0], y0, p[1], m[0], y0, m[1], .1, woodM).balken(p[0], y0, p[1], q[0], y1, q[1], .075, woodD); } }
+  for (const x of [-.36, .36]) t.balken(x, 0, leiterZ(0) - .25, x, H + 1, leiterZ(1) - .25, .06, woodM); for (let y = .45; y < H + .6; y += .5) t.box(.78, .07, .09, woodD, 0, y, leiterZ(y / H) - .25);
+  t.box(4.9, .18, 4.9, woodM, 0, H, 0); for (let i = 0; i < 7; i++) t.box(.64, .05, 4.9, i % 2 ? '#94714b' : woodM, -2.1 + i * .7, H + .11, 0);
+  for (const [x, z] of [[-2.3, -2.3], [2.3, -2.3], [2.3, 2.3], [-2.3, 2.3]]) t.balken(x, H, z, x, H + 3.6, z, .1, woodD);
+  for (const [bw, d, x, z] of [[4.6, .08, 0, -2.3], [.08, 4.6, 2.3, 0], [.08, 4.6, -2.3, 0], [1.6, .08, -1.5, 2.3], [1.6, .08, 1.5, 2.3]]) t.box(bw, .1, d, woodD, x, H + 1.05, z).box(bw, .36, d, '#a8593c', x, H + .62, z);
+  t.add(new THREE.ConeGeometry(3.9, 1.5, 4).rotateY(PI / 4), '#5f4630', 0, H + 4.3, 0).cyl(.14, .16, 1, '#37322e', 0, H + 5.2, 0).cyl(1, .5, .7, '#3c3a38', 0, H + 5.9, 0); return t.geo();
+}
+function klettern() { ME.turm = { p: 'hoch', q: 0 }; ME.zoom = 1; ME.vx = ME.vz = 0; SND.play('bau', ME.x, ME.z); }
+function runterklettern() { ME.turm = { p: 'runter', q: 1 }; ME.zoom = 1; }
+function vomTurm(x, z) { ME.turm = null; ME.y = 0; ME.zoom = 1; if (x != null) { ME.x = x; ME.z = z; } collide(ME, .42); }
+function stepTurm(dt) {
+  const T = ME.turm, b = turmDef(); ME.vx = ME.vz = 0; ME.noise = 0; ME.speed = ME.sp = 0; ME.px = ME.pz = null; ME.sneak = 0; if (!bauFertig('turm')) return vomTurm();
+  if (T.p === 'hoch' || T.p === 'runter') {
+    const o = T.q; T.q = clamp(T.q + (T.p === 'hoch' ? 1 : -1) * dt / TURM_T, 0, 1); [ME.x, ME.z] = turmPos(0, leiterZ(T.q) + .12); ME.y = T.q * (TURM_H + .15); ME.yaw = TURM_R + PI; ME.a = 11; if (Math.floor(o * 14) !== Math.floor(T.q * 14)) SND.play('schritt', ME.x, ME.z, .8);
+    if (T.q >= 1) { T.p = 'oben'; cp = .36; ME.zoom = ME.zz = 1; if (!LS.get('turmtipp', 0)) { LS.set('turmtipp', 1); toast('Wischen: umsehen. Links hoch ziehen oder Fernrohr-Knopf: näher heran.'); } } else if (T.q <= 0) vomTurm(...turmPos(0, 3.6)); return;
+  }
+  if (T.p === 'sturz') { T.vy = (T.vy || 0) - 19 * dt; ME.y += T.vy * dt; ME.a = 6; if (ME.y <= 0) { shake = 1.6; SND.play('fall', ME.x, ME.z); puff(ME.x, .2, ME.z, 12, 'staub', 1.4); vomTurm(); } return; }
+  // oben: die Figur geht ans Geländer, dorthin, wohin man schaut
+  ME.y = TURM_H + .15; ME.x = damp(ME.x, b.x + Math.sin(cy) * 1.75, 7, dt); ME.z = damp(ME.z, b.z + Math.cos(cy) * 1.75, 7, dt); ME.yaw = dampA(ME.yaw, cy, 9, dt); ME.a = 0;
+  const K_ = inp.keys, jy = panel ? 0 : inp.jid != null ? clamp(inp.jy, -1, 1) : (K_.KeyW || K_.ArrowUp ? 1 : 0) - (K_.KeyS || K_.ArrowDown ? 1 : 0); if (Math.abs(jy) > .25) ME.zz = clamp((ME.zz || 1) * Math.exp(jy * dt * 1.5), 1, 5); ME.zoom = damp(ME.zoom || 1, ME.zz || 1, 10, dt);
+}
+function turmCam() {                             // Blick knapp vor dem Geländer, nichts verdeckt die Sicht
+  const b = turmDef(), c = Math.cos(cp), s = Math.sin(cy), k = Math.cos(cy); camera.position.set(b.x + s * 3.1, TURM_H + 2.5, b.z + k * 3.1); camera.lookAt(camera.position.x + s * c, camera.position.y - Math.sin(cp), camera.position.z + k * c); camD = .3;
+}
+let FOV0 = 60; function stepFov() { const z = aufTurm() ? ME.zoom || 1 : 1, f = 2 * Math.atan(Math.tan(FOV0 * PI / 360) / z) * 180 / PI; if (Math.abs(f - camera.fov) > .02) { camera.fov = f; camera.updateProjectionMatrix(); } }
+const turmBlick = () => ME && ME.turm ? smooth(5, 16, ME.y || 0) : 0;      // 0 unten … 1 oben: weniger Nebel, größere Sichtweite
+// Belagerung: Klirrer rütteln am Turm, bis man herunterfällt (Host)
+function ruetteln(q) { const r = q.r0, t = U.time.value; if (t - (r.rutT || -99) < 4) return; if (t - (r.rutT || -99) > 20) r.rut = 0; r.rutT = t; r.rut = (r.rut || 0) + 1; if (r.rut >= 4) { r.rut = 0; fx('absturz', {}, q.p.key); r.fl &= ~F.TURM; hurt(q.p.key, 20, { x: turmDef().x, z: turmDef().z, fx: 'biss' }); say('Die Klirrer haben dich vom Turm geschüttelt!', 'bad', q.p.key); } else { fx('ruettel', { n: r.rut }, q.p.key); fx('biss', { x: turmDef().x, z: turmDef().z }); } }
+
+// =====================================================================
 //  5  FIGUREN – Hainbewohner (ein Netz mit starren Knochen)
 // =====================================================================
 const HAUT = ['#e8b592', '#c98d62', '#8f5d3d', '#f0c8a8', '#6d452e', '#d9a077'];
@@ -1763,7 +1806,7 @@ class Figur {
   dispose() { this.par.remove(this.root, this.fl, this.fl.userData.glow); this.mesh.geometry.dispose(); }
   // s: {x,z,yaw,speed,a,torch,weapon,sneak}
   update(dt, s) {
-    this.x = s.x; this.z = s.z; this.yaw = s.yaw; this.oy = s.y != null && Math.abs(s.y - (this.oy || 0)) < 5 ? (s.sanft ? damp(this.oy || 0, s.y, 9, dt) : s.y) : 0; this.root.position.set(s.x, this.oy, s.z); this.root.rotation.y = s.yaw; this.sp = damp(this.sp, s.speed, 12, dt);
+    this.x = s.x; this.z = s.z; this.yaw = s.yaw; this.oy = s.sanft && Math.abs((s.y || 0) - (this.oy || 0)) < 4 ? damp(this.oy || 0, s.y || 0, 9, dt) : s.y || 0; this.root.position.set(s.x, this.oy, s.z); this.root.rotation.y = s.yaw; this.sp = damp(this.sp, s.speed, 12, dt);
     const sp = this.sp, run = clamp((sp - 2) / 5, 0, 1), mv = clamp(sp / 1.5, 0, 1), prev = this.ph; this.ph += dt * (sp < .2 ? 0 : lerp(5.2, 10.6, clamp((sp - 1.4) / 5.6, 0, 1)));
     if (Math.floor(prev / PI) !== Math.floor(this.ph / PI) && mv > .5) this.onStep && this.onStep(sp);
     if (s.a !== this.la) { this.la = s.a; this.actT = 0; } this.actT += dt;
@@ -1783,10 +1826,11 @@ class Figur {
     if (A === 5) { lie = 1; R[3][0] = R[5][0] = -.2; y = -.74; R[1][0] = Math.sin(t * 1.3) * .03; }
     if (A === 6) { lie = -1; R[3][2] = 1.1; R[5][2] = -.7; R[8][0] = .6; y = -.76; }
     if (A === 8) { R[7][0] = R[9][0] = -1.45; R[8][0] = R[10][0] = 1.35; y = -.46; R[3][0] = R[5][0] = -.6; R[4][0] = R[6][0] = -.6; R[1][0] = .14; }
+    if (A === 11) { const q = Math.sin(t * 8.5); R[3][0] = -2.35 + q * .5; R[5][0] = -2.35 - q * .5; R[4][0] = -.75 - q * .4; R[6][0] = -.75 + q * .4; R[7][0] = -.75 - q * .55; R[9][0] = -.75 + q * .55; R[8][0] = 1.25 + q * .5; R[10][0] = 1.25 - q * .5; R[2][0] = -.4; }
     if (A === 9) { R[5][0] = -2.75; R[5][2] = -.35 + Math.sin(t * 9) * .32; R[6][0] = -.3; }
     const k = A === 3 ? 34 : A === 1 || A === 7 || A === 10 ? 22 : 13; for (let i = 0; i < 11; i++) { const r = this.rot[i], q = R[i]; for (let j = 0; j < 3; j++) r[j] = damp(r[j], q[j], k, dt); this.bones[i].rotation.set(r[0], r[1], r[2]); }
     this.y = damp(this.y, y, 13, dt); this.lie = damp(this.lie, lie, 7, dt); this.tilt.rotation.x = -this.lie * PI / 2; this.tilt.position.set(0, this.y * (1 - Math.abs(this.lie)) + Math.abs(this.lie) * .28, this.lie * .8);
-    const it = tool || (s.weapon ? s.weapon : null); this.hr.visible = !!it && A !== 4 && A !== 5 && A !== 6; if (it) { this.hr.geometry = ITEMS[it]; this.hr.rotation.x = s.weapon && !tool ? (A === 3 ? PI : PI / 2 + .9 - (s.speed > 5 ? .3 : 0)) : PI / 2; if (A === 3) this.hr.rotation.x = PI / 2 + .9 + .65; }
+    const it = tool || (s.weapon ? s.weapon : null); this.hr.visible = !!it && A !== 4 && A !== 5 && A !== 6 && A !== 11; if (it) { this.hr.geometry = ITEMS[it]; this.hr.rotation.x = s.weapon && !tool ? (A === 3 ? PI : PI / 2 + .9 - (s.speed > 5 ? .3 : 0)) : PI / 2; if (A === 3) this.hr.rotation.x = PI / 2 + .9 + .65; }
     const lit = !!s.torch && A !== 5 && A !== 6; this.hl.visible = lit; const g = this.fl.userData.glow; this.fl.visible = g.visible = lit;
     if (lit) { this.root.updateMatrixWorld(true); this.torchPos.set(0, .58, 0).applyMatrix4(this.hl.matrixWorld); this.fl.position.copy(this.torchPos).y -= .08; g.position.copy(this.torchPos); g.position.y += .16; g.scale.setScalar(2.2 + Math.sin(t * 13) * .12); if (Math.random() < dt * 6) puff(this.torchPos.x, this.torchPos.y + .2, this.torchPos.z, 1, 'glut'); }
   }
@@ -1815,9 +1859,9 @@ class KlirrerSchar {
   }
   make() {
     const g = new THREE.Group(), b = new THREE.Mesh(kGeo, matProp); b.castShadow = b.receiveShadow = true; g.add(b); const key = new THREE.Mesh(this.kg, matProp); key.position.set(0, .8, -.4); key.castShadow = true; g.add(key);
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 9), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false })); eye.position.set(0, .02, 1.16); g.add(eye); const gl = new THREE.Sprite(matGlow(0xffa040, .8)); gl.position.set(0, .02, 1.45); gl.scale.setScalar(2.2); g.add(gl);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.24, 12, 9), new THREE.MeshBasicMaterial({ color: 0xffb040, fog: false })); eye.position.set(0, .02, 1.16); g.add(eye); const gl = new THREE.Sprite(matGlow(0xffa040, .8)); gl.position.set(0, .02, 1.45); gl.scale.setScalar(2.2); g.add(gl); const hl = new THREE.Sprite(matGlow(0xffa040, 0)); hl.material.depthTest = false; hl.position.y = 9; hl.scale.set(15, 17, 1); hl.visible = false; g.add(hl);      /* Lichtschein über den Mauern, nur vom Wachturm aus */
     const cone = new THREE.Mesh(new THREE.ConeGeometry(2.5, 10, 18, 1, true).translate(0, -5, 0).rotateX(-PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(0xffa040) }, o: { value: .2 } }, vertexShader: 'varying float vL; varying vec3 vN,vV; void main(){ vL = position.z / 10.; vec4 m = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix*normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix*m; }', fragmentShader: 'varying float vL; varying vec3 vN,vV; uniform vec3 c; uniform float o; void main(){ float f = pow(abs(dot(normalize(vN),normalize(vV))),1.4); gl_FragColor = vec4(c * o * f * pow(1.-clamp(vL,0.,1.),1.6), 1.); }' })); cone.position.set(0, 0, 1.3); cone.rotation.x = .1; cone.renderOrder = 7; g.add(cone);
-    scene.add(g); return { g, b, key, eye, gl, cone, feet: Array.from({ length: LEGS }, () => ({ x: 0, y: 0, z: 0, t: 1, sx: 0, sz: 0, tx: 0, tz: 0 })), h: 1.35, col: new THREE.Color(0xffa040), tick: 0, init: false };
+    scene.add(g); return { g, b, key, eye, gl, hl, cone, feet: Array.from({ length: LEGS }, () => ({ x: 0, y: 0, z: 0, t: 1, sx: 0, sz: 0, tx: 0, tz: 0 })), h: 1.35, col: new THREE.Color(0xffa040), tick: 0, init: false };
   }
   clear() { for (const v of this.map.values()) scene.remove(v.g); this.map.clear(); this.u.count = this.l.count = 0; }
   // liste: [{id,x,z,yaw,st}]
@@ -1833,7 +1877,7 @@ class KlirrerSchar {
       v.lu = damp(v.lu || 0, m.st === 'biss' ? .9 : m.st === 'ziel' ? -.5 : 0, 14, dt);
       const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), bx = v.x + fx * v.lu, bz = v.z + fz * v.lu; v.g.position.set(bx, v.h + bob, bz); v.g.rotation.set(m.st === 'ziel' ? -.28 : m.st === 'biss' ? .22 : dead ? .2 : 0, v.yaw, dead ? .35 : fest ? Math.sin(T * 23 + m.id) * .07 : Math.sin(T * 5 + m.id) * .02 * v.sp, 'YXZ');
       const ks = sl ? .25 : jagd ? 11 : dead ? 0 : 3; v.key.rotation.y += ks * dt;
-      v.col.lerp(_c.set(dead ? 0x1a120c : sl ? 0x4a2c10 : jagd || fest ? 0xff2a14 : m.st === 'horch' ? 0xfff0a0 : 0xffa040), 1 - Math.exp(-6 * dt)); v.eye.material.color.copy(v.col); v.gl.material.color.copy(v.col); v.gl.material.opacity = sl || dead ? .12 : .75; v.cone.material.uniforms.c.value.copy(v.col); v.cone.material.uniforms.o.value = sl || dead || grab ? 0 : lerp(.06, .34, ENV.night); v.cone.visible = v.cone.material.uniforms.o.value > .01;
+      v.col.lerp(_c.set(dead ? 0x1a120c : sl ? 0x4a2c10 : jagd || fest ? 0xff2a14 : m.st === 'horch' ? 0xfff0a0 : 0xffa040), 1 - Math.exp(-6 * dt)); v.eye.material.color.copy(v.col); v.gl.material.color.copy(v.col); v.gl.material.opacity = sl || dead ? .12 : .75; const ho = sl || dead || grab ? 0 : turmBlick() * ENV.night * (jagd ? .6 : .42); v.hl.visible = ho > .01; v.hl.material.opacity = ho; v.hl.material.color.copy(v.col); v.cone.material.uniforms.c.value.copy(v.col); v.cone.material.uniforms.o.value = sl || dead || grab ? 0 : lerp(.06, .34, ENV.night); v.cone.visible = v.cone.material.uniforms.o.value > .01;
       if (!sl && !dead && !grab) lightSrc.push({ x: bx + fx * 2.6, y: 1.5, z: bz + fz * 2.6, col: v.col.getHex(), int: lerp(0, jagd ? 13 : 15, ENV.night), r: 13, flick: 0 });
       // Ticken
       v.tick -= dt * (jagd ? 3.4 : 1); if (v.tick <= 0 && !sl && !dead) { v.tick = .55; SND.play('tick', v.x, v.z, jagd ? 1.25 : 1); }
@@ -1935,7 +1979,7 @@ let W = null, ME = null;                     // Weltzustand (wird gespeichert) u
 const RT = new Map();                        // Laufzeitdaten aller Figuren: key -> {x,z,yaw,a,fl,noise,bot}
 let MON = [], monId = 1, lures = [], isHost = true, paused = false;
 const BOTS = { bot1: { name: 'Mira', col: 3, look: 1 }, bot2: { name: 'Tamo', col: 4, look: 5 } };
-const F = { FACKEL: 1, SPEER: 2, EISEN: 4, LEISE: 8, VERSTECKT: 16, UNTEN: 32, SCHLAF: 64, GRUBE: 128 };
+const F = { FACKEL: 1, SPEER: 2, EISEN: 4, LEISE: 8, VERSTECKT: 16, UNTEN: 32, SCHLAF: 64, GRUBE: 128, TURM: 256 };
 const SHIFTS = () => W ? W.shifts : [0, 0, 0, 0, 0, 0, 0, 0];
 const nodeHp = (n) => W && W.nodes[n.id] ? W.nodes[n.id][0] : n.def.hp;
 const bauFertig = (id) => !!(W && W.built[id] && W.built[id].done);
@@ -2093,12 +2137,12 @@ function hostTick(dt) {
 function playerTick(p, dt, ps) {
   const r = RT.get(p.key); if (!r) return; const oh = p.hp;
   if (p.down > 0) { p.down -= dt; if (p.down <= 0) faint(p, r, ps); return; }
-  const rate = 100 / Math.max(540, (dayLen() + nightLen()) * 1.5); p.hun = Math.max(0, p.hun - rate * dt * (W.skip ? 6 : 1)); if (p.hun > 35 && p.hp < 100) p.hp = Math.min(100, p.hp + dt * (inHain(r.x, r.z) ? 1.1 : .25));
+  const rate = O().hunger / Math.max(540, (dayLen() + nightLen()) * 1.5); p.hun = Math.max(0, p.hun - rate * dt * (W.skip ? 6 : 1)); if (p.hun > 35 && p.hp < 100) p.hp = Math.min(100, p.hp + dt * (inHain(r.x, r.z) ? 1.1 : .25));
   if (p.lit) { p.burn -= dt; if (p.burn <= 0) { p.burn = 0; p.lit = 0; say(p.torch ? 'Die Fackel ist aus. Du hast noch eine.' : 'Deine letzte Fackel ist erloschen.', 'bad', p.key); meDirty(p.key); } }
   r.sync = (r.sync || 0) - dt; if (r.sync <= 0) { r.sync = 1.5; meDirty(p.key); p.x = r2(r.x); p.z = r2(r.z); }
 }
 function hurt(key, dmg, m) {
-  const p = P_(key), r = RT.get(key); if (!p || p.down > 0 || W.won) return; p.hp -= dmg; meDirty(key); fx('aua', { x: m.x, z: m.z, d: dmg }, key); if (r && r.fl & F.VERSTECKT) fx('raus', {}, key); fx(m.fx || 'biss', { x: m.x, z: m.z });
+  const p = P_(key), r = RT.get(key); if (!p || p.down > 0 || W.won) return; p.hp -= dmg * 100 / O().lp; meDirty(key); fx('aua', { x: m.x, z: m.z, d: dmg }, key); if (r && r.fl & F.VERSTECKT) fx('raus', {}, key); fx(m.fx || 'biss', { x: m.x, z: m.z });
   if (p.hp <= 0) { p.hp = 0; const help = online().some((q) => q.key !== key && !q.down); p.down = help ? 45 : 3.2; p.lit = 0; touch('players'); meDirty(key); W.stats.faints++; fx('unten', { key, n: p.name, help }); for (const q of MON) if (q.tgt === key) { q.tgt = null; q.st = 'lauf'; } }
 }
 function toBed(key) { const [x, z] = bettPos(key); const r = RT.get(key); if (r) { r.x = x; r.z = z; } fx('tp', { x, z }, key); }
@@ -2133,7 +2177,7 @@ const monCol = (m) => { const h = inHain(m.x, m.z); collide(m, h ? .95 : 1.15, !
 function monMove(m, tx, tz, sp, dt) { const ox = m.x, oz = m.z, a = Math.atan2(tx - m.x, tz - m.z) + (m.aus || 0); m.yaw = dampA(m.yaw, a, 7, dt); const f = Math.max(.15, Math.cos(angDiff(m.yaw, a))), s = Math.min(sp * f * dt, dist2(m.x, m.z, tx, tz)); m.x += Math.sin(a) * s; m.z += Math.cos(a) * s; monCol(m);
   if (inHain(m.x, m.z) && s > dt * .4 && dist2(ox, oz, m.x, m.z) < s * .45) { m.aus ||= Math.random() < .5 ? .6 : -.6; m.aus = clamp(m.aus + Math.sign(m.aus) * dt * 3, -2.4, 2.4); m.ausT = .45; } else if (m.aus) { m.ausT -= dt; if (m.ausT <= 0) { m.aus = damp(m.aus, 0, 4, dt); if (Math.abs(m.aus) < .08) m.aus = 0; } } }
 function monTick(dt, ps) {
-  const B = belagert(), sicher = (r) => !B && inHain(r.x, r.z), D = D_(), T = ps.map((p) => ({ p, r: RT.get(p.key) })).filter((q) => q.r && !(q.p.down > 0) && !q.p.esc), out = T.filter((q) => !sicher(q.r));
+  const B = belagert(), sicher = (r) => !B && inHain(r.x, r.z), D = D_(), T = ps.map((p) => { const r0 = RT.get(p.key); return { p, r0, r: r0 && r0.fl & F.TURM ? Object.assign(Object.create(r0), { x: turmDef().x, z: turmDef().z }) : r0 }; }).filter((q) => q.r && !(q.p.down > 0) && !q.p.esc), out = T.filter((q) => !sicher(q.r));
   for (let i = MON.length - 1; i >= 0; i--) {
     const m = MON[i]; m.cd -= dt; if (m.st === 'tot') { m.tm -= dt; if (m.tm <= 0) MON.splice(i, 1); continue; } if (m.st === 'grab') { m.tm -= dt; if (m.tm <= 0) MON.splice(i, 1); continue; }
     if (m.hold > 0) { m.hold -= dt; m.stun = 0; m.st = 'fest'; if (m.hold <= 0) { m.st = 'horch'; m.hx = m.x; m.hz = m.z; m.tm = 4; } continue; } if (m.st === 'fest') m.st = 'lauf';
@@ -2161,12 +2205,12 @@ function monTick(dt, ps) {
       case 'jagd': {
         const q = T.find((o) => o.p.key === m.tgt); if (!q || sicher(q.r)) { m.st = 'lauf'; m.tgt = null; m.arr = 1; break; } if (!see) { m.lost += dt; if (W.phase === 'ende' && !(q.r.fl & F.VERSTECKT)) { m.lx = q.r.x; m.lz = q.r.z; m.lost = 0; } else if (m.lost < 1.1 && !(q.r.fl & F.VERSTECKT)) { m.lx = q.r.x; m.lz = q.r.z; } if (m.lost > (m.day ? 4 : 7)) { m.st = m.day ? 'lauf' : 'horch'; m.hx = m.lx; m.hz = m.lz; m.tm = 6; m.tgt = null; break; } }
         const d = dist2(m.x, m.z, q.r.x, q.r.z), lit = q.p.lit || amFeuer(q.r), los = see || losClear(m.x, m.z, q.r.x, q.r.z), hold = lit ? 3.7 : 2.1;
-        const feuer = amFeuer(q.r); if (los && d < 3.9 && m.cd <= 0 && (!lit || Math.random() < dt * (W.phase === 'ende' ? 1.1 : .55)) && !(feuer && q.r.schon > U.time.value)) { if (feuer) q.r.schon = U.time.value + 4.5;       /* am Lagerfeuer traut sich immer nur einer vor */
+        const feuer = amFeuer(q.r); if (los && d < 3.9 && m.cd <= 0 && (!lit || Math.random() < dt * (W.phase === 'ende' ? 1.1 : .55)) && !(feuer && q.r0.schon > U.time.value)) { if (feuer) q.r0.schon = U.time.value + 4.5;       /* am Lagerfeuer traut sich immer nur einer vor */
           m.st = 'ziel'; m.tm = .58; fx('drohen', { x: m.x, z: m.z }); break; }
         if (los && d < 7) { if (d > hold) monMove(m, q.r.x, q.r.z, 5.7 * D.sp * (lit ? .75 : 1), dt); else { const a = Math.atan2(q.r.x - m.x, q.r.z - m.z); m.yaw = dampA(m.yaw, a, 8, dt); if (lit) { m.x -= Math.sin(a) * dt * 1.6; m.z -= Math.cos(a) * dt * 1.6; m.x += Math.cos(a) * dt * Math.sin(U.time.value + m.id) * 1.5; m.z -= Math.sin(a) * dt * Math.sin(U.time.value + m.id) * 1.5; monCol(m); } } }
         else monGo(m, cellOf(m.lx), cellOf(m.lz), 5.9 * D.sp, dt, m.lx, m.lz); break;
       }
-      case 'ziel': { const q = T.find((o) => o.p.key === m.tgt); if (q) m.yaw = dampA(m.yaw, Math.atan2(q.r.x - m.x, q.r.z - m.z), 5, dt); m.tm -= dt; if (m.tm <= 0) { m.st = 'biss'; m.tm = .3; if (q && !sicher(q.r)) { const d = dist2(m.x, m.z, q.r.x, q.r.z); if (d < 3.7 && Math.cos(angDiff(m.yaw, Math.atan2(q.r.x - m.x, q.r.z - m.z))) > .45) hurt(m.tgt, D.dmg, m); } } break; }
+      case 'ziel': { const q = T.find((o) => o.p.key === m.tgt); if (q) m.yaw = dampA(m.yaw, Math.atan2(q.r.x - m.x, q.r.z - m.z), 5, dt); m.tm -= dt; if (m.tm <= 0) { m.st = 'biss'; m.tm = .3; if (q && !sicher(q.r)) { const d = dist2(m.x, m.z, q.r.x, q.r.z); if (d < 3.7 && Math.cos(angDiff(m.yaw, Math.atan2(q.r.x - m.x, q.r.z - m.z))) > .45) { if (q.r0.fl & F.TURM) ruetteln(q); else hurt(m.tgt, D.dmg, m); } } } break; }
       case 'biss': m.tm -= dt; if (m.tm <= 0) { m.st = 'jagd'; m.cd = 1.35 + Math.random() * .7; } break;
     }
     for (const o of MON) if (o !== m && o.st !== 'tot') { const d = dist2(o.x, o.z, m.x, m.z); if (d < 2.5 && d > .01) { const f = (2.5 - d) * dt * 1.6 / d; m.x += (m.x - o.x) * f; m.z += (m.z - o.z) * f; } }
@@ -2210,9 +2254,14 @@ function botStep(k, r, dt) {
 const zeitTxt = (s) => s < 60 ? `${s} Sekunden` : `${Math.floor(s / 60)}${s % 60 ? ':' + String(s % 60).padStart(2, '0') : ''} ${s === 60 ? 'Minute' : 'Minuten'}`;
 const proz = (v) => v + ' %';
 const REGELN = [
-  { g: 'Zeit', l: [
+  { g: 'Tag und Nacht', l: [
     { id: 'tag', n: 'Tag', min: 60, max: 900, st: 30, f: zeitTxt },
-    { id: 'nacht', n: 'Nacht', min: 30, max: 600, st: 10, f: zeitTxt }] },
+    { id: 'nacht', n: 'Nacht', min: 30, max: 600, st: 10, f: zeitTxt },
+    { id: 'dunkel', n: 'Dunkelheit der Nacht', min: 0, max: 100, st: 5, f: (v) => v ? v < 100 ? proz(v) : 'stockfinster' : 'mondhell', h: (v) => v >= 50 ? 'Ohne Fackel siehst du draußen kaum etwas.' : '' }] },
+  { g: 'Läufer', l: [
+    { id: 'lp', n: 'Euer Leben', min: 25, max: 400, st: 25, f: proz },
+    { id: 'ausdauer', n: 'Ausdauer', min: 25, max: 400, st: 25, f: (v) => v >= 400 ? 'unbegrenzt' : proz(v), h: (v) => v >= 400 ? '' : `Sprint am Stück: etwa ${Math.round(9.5 * v / 100)} Sekunden.` },
+    { id: 'hunger', n: 'Hunger', min: 0, max: 300, st: 25, f: (v) => v ? proz(v) : 'aus', h: (v) => v ? v === 100 ? '' : v > 100 ? 'Ihr werdet schneller hungrig.' : 'Ihr werdet langsamer hungrig.' : 'Essen heilt nur noch.' }] },
   { g: 'Klirrer', l: [
     { id: 'klirrer', n: 'Anzahl in der ersten Nacht', min: 0, max: 20, st: 1, f: (v) => v ? v + '' : 'keine', h: (v) => v ? 'Je Mitspieler kommt einer dazu.' : '' },
     { id: 'plus', n: 'Mehr in jeder weiteren Nacht', min: 0, max: 3, st: .5, f: (v) => v ? '+' + String(v).replace('.', ',') : 'nein' },
@@ -2231,11 +2280,11 @@ const REGELN = [
     { id: 'max', n: 'Läufer höchstens', min: 2, max: 6, st: 1, f: (v) => v === 2 ? '2 – du und ein Freund' : v + '' }] },
 ];
 const ROPT = Object.fromEntries(REGELN.flatMap((g) => g.l).map((r) => [r.id, r]));
-const NORMAL = { tag: 360, nacht: 140, klirrer: 5, plus: .5, schaden: 100, tempo: 100, gehoer: 100, leben: 100, fallen: 7, fschaden: 100, bau: 100, torAb: 0, helfer: -1, max: 6 };
+const NORMAL = { tag: 360, nacht: 140, dunkel: 60, lp: 100, ausdauer: 100, hunger: 100, klirrer: 5, plus: .5, schaden: 100, tempo: 100, gehoer: 100, leben: 100, fallen: 7, fschaden: 100, bau: 100, torAb: 0, helfer: -1, max: 6 };
 const VORLAGEN = [
   ['normal', 'Normal', 'lange Tage', {}],
-  ['ruhig', 'Entspannt', 'wenige Klirrer', { klirrer: 3, schaden: 60, tempo: 90, gehoer: 75, leben: 75, fallen: 4, fschaden: 60 }],
-  ['hart', 'Gnadenlos', 'viele, schnell', { klirrer: 8, schaden: 150, tempo: 110, gehoer: 125, leben: 125, fallen: 10, fschaden: 150 }],
+  ['ruhig', 'Entspannt', 'wenige Klirrer', { klirrer: 3, schaden: 60, tempo: 90, gehoer: 75, leben: 75, fallen: 4, fschaden: 60, dunkel: 40, lp: 150, hunger: 50 }],
+  ['hart', 'Gnadenlos', 'viele, schnell', { klirrer: 8, schaden: 150, tempo: 110, gehoer: 125, leben: 125, fallen: 10, fschaden: 150, dunkel: 90 }],
   ['blitz', 'Blitz', '2 + 2 Minuten', { tag: 120, nacht: 120, bau: 50 }],
   ['belagerung', 'Belagerung', 'Hain in Gefahr', { tag: 240, nacht: 150, klirrer: 4, plus: 1, torAb: 3 }],
 ];
@@ -2382,7 +2431,7 @@ async function saveCopy(w) { const c = JSON.parse(JSON.stringify(w)); c.id = uid
 //  11  OBERFLÄCHE – Anzeigen, Tafeln, Karte
 // =====================================================================
 const HUD = { last: {}, set(id, v) { if (this.last[id] !== v) { this.last[id] = v; $(id).innerHTML = v; } } };
-function toast(t, c = '') { const e = document.createElement('div'); e.className = 'toast ' + c; e.innerHTML = esc(t); const b = $('#toasts'); if (b.children.length > 2) b.firstChild.remove(); b.append(e); setTimeout(() => { e.style.opacity = 0; setTimeout(() => e.remove(), 500); }, 2600 + t.length * 34); }
+function toast(t, c = '') { if (panel === 'map' && c === 'good' && $('#mapP')) { const n = Object.keys(table || {}).length; $('#mapP').textContent = t + (n ? n > 1 ? ` Noch ${n} Blätter liegen verdreht.` : ' Noch ein Blatt liegt verdreht.' : ''); return; } const e = document.createElement('div'); e.className = 'toast ' + c; e.innerHTML = esc(t); const b = $('#toasts'); if (b.children.length > 2) b.firstChild.remove(); b.append(e); setTimeout(() => { e.style.opacity = 0; setTimeout(() => e.remove(), 500); }, 2600 + t.length * 34); }
 let bannerT = 0; function banner(a, b = '', d = 3.6) { $('#banner b').textContent = a; $('#banner span').textContent = b; $('#banner').classList.add('on'); bannerT = d; }
 function fade(on, t = '') { const f = $('#fade'); f.firstChild.innerHTML = t; f.classList.toggle('on', on); }
 const mmss = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -2416,8 +2465,8 @@ function mapMarks(x, u, big) {
 const miniC = $('#mini canvas'), miniX = miniC.getContext('2d');
 function drawMini() {
   const x = miniX, S = 208, u = 13; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.save(); x.beginPath(); const R = rng(4); for (let i = 0; i <= 40; i++) { const a = i / 40 * 4, s = Math.floor(a) % 4, f = a - Math.floor(a), j = 3 + R() * 4, p = [[f * S, j], [S - j, f * S], [S - f * S, S - j], [j, S - f * S]][s]; i ? x.lineTo(...p) : x.moveTo(...p); } x.closePath(); x.clip(); x.drawImage(perg(), 0, 0, S, S);
-  x.translate(S / 2 - (ME.x + HALF) / CELL * u, S / 2 - (ME.z + HALF) / CELL * u); const cx = cellOf(ME.x), cz = cellOf(ME.z); mapHain(x, u); mapCells(x, u, cx - 9, cz - 9, cx + 9, cz + 9); mapMarks(x, u, false); x.restore();
-  x.font = "700 24px Grenze, serif"; x.fillStyle = INK; x.textAlign = 'center'; x.fillText('N', S / 2, 25);
+  const dr = CFG.dreh ? -PI / 2 - Math.atan2(Math.cos(cy), Math.sin(cy)) : 0; x.translate(S / 2, S / 2); x.rotate(dr); x.translate(-(ME.x + HALF) / CELL * u, -(ME.z + HALF) / CELL * u); const cx = cellOf(ME.x), cz = cellOf(ME.z), w = CFG.dreh ? 12 : 9; mapHain(x, u); mapCells(x, u, cx - w, cz - w, cx + w, cz + w); mapMarks(x, u, false); x.restore();
+  x.font = "700 24px Grenze, serif"; x.fillStyle = INK; x.textAlign = 'center'; if (dr) { const a = dr - PI / 2, k = 88 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); x.fillText('N', S / 2 + Math.cos(a) * k, S / 2 + Math.sin(a) * k + 8); } else x.fillText('N', S / 2, 25);
 }
 let table = null;                               // {s:{rot,vis}} lose Blätter auf dem Kartentisch
 function drawBig(cv, edit) {
@@ -2449,10 +2498,19 @@ const codeHtml = () => `<div class="code">${W.known.map((k, i) => `<div class="$
 function kartenInfo() { const n = W.known.filter(Boolean).length; return `<p style="margin:10px 0 0"><b>Das Muster</b> ${n === 5 ? '– geknackt!' : `– ${n} von 5 Zeichen`}</p>${codeHtml()}<p>${ico('hebel')} Hebel umgelegt: ${hebelN()} von 3<br>${ico('tor')} ${W.seen.exit ? 'Das letzte Tor ist eingezeichnet.' : 'Das letzte Tor habt ihr noch nicht gefunden. Es liegt irgendwo in der Außenmauer.'}</p>`; }
 function panelMap(tisch) {
   const lose = tisch ? Object.keys(fresh).filter((s) => Object.keys(fresh[s]).length) : []; table = {}; lose.forEach((s, i) => { const r = 1 + hash(s, W.day, Object.keys(fresh[s]).length) % 3; table[s] = { rot: r, vis: r }; });
-  openPanel('map', `<h2>${tisch ? 'Kartentisch' : 'Karte'}</h2><p id="mapP">${lose.length ? 'Deine neuen Blätter liegen noch verdreht. Tipp sie an, bis die grüne Kante zum Hain zeigt.' : tisch ? 'Keine neuen Blätter. Lauf tagsüber durchs Labyrinth, dann zeichnest du automatisch mit.' : Object.keys(fresh).length ? 'Orange: frisch gezeichnet. Kleb es am Kartentisch im Hain ein, damit alle es sehen.' : 'Was ihr gemeinsam kartiert habt.'}</p><canvas id="mapCv" width="858" height="858"></canvas><div class="leg"><span style="color:#2f6f94">${ico('stele')} <i style="color:var(--tinte);font-style:normal">Stele (Raute), Hebel (Quadrat)</i></span><span style="color:#a3301b">${ico('tor')} <i style="color:var(--tinte);font-style:normal">Letztes Tor</i></span><span><b style="color:#a3301b">×</b> Falle</span><span><b style="color:#a3301b">□</b> Fallgrube</span><span><b style="color:#4c6a33">○</b> Fangeisen</span><span style="color:#a3301b">Rot gezeichnet: Gänge stimmen nicht mehr</span></div><div id="mapI">${kartenInfo()}</div>`, () => {
+  openPanel('map', `<h2>${tisch ? 'Kartentisch' : 'Karte'}</h2><p id="mapP">${lose.length ? 'Deine neuen Blätter liegen verdreht. Fass sie an und dreh sie mit dem Finger, bis die grüne Kante zum Hain zeigt. Antippen dreht sie ein Viertel weiter.' : tisch ? 'Keine neuen Blätter. Lauf tagsüber durchs Labyrinth, dann zeichnest du automatisch mit.' : Object.keys(fresh).length ? 'Orange: frisch gezeichnet. Kleb es am Kartentisch im Hain ein, damit alle es sehen.' : 'Was ihr gemeinsam kartiert habt.'}</p><canvas id="mapCv" width="858" height="858"></canvas><div class="leg"><span style="color:#2f6f94">${ico('stele')} <i style="color:var(--tinte);font-style:normal">Stele (Raute), Hebel (Quadrat)</i></span><span style="color:#a3301b">${ico('tor')} <i style="color:var(--tinte);font-style:normal">Letztes Tor</i></span><span><b style="color:#a3301b">×</b> Falle</span><span><b style="color:#a3301b">□</b> Fallgrube</span><span><b style="color:#4c6a33">○</b> Fangeisen</span><span style="color:#a3301b">Rot gezeichnet: Gänge stimmen nicht mehr</span></div><div id="mapI">${kartenInfo()}</div>`, () => {
     const cv = $('#mapCv'); drawBig(cv, tisch);
-    cv.onpointerdown = (e) => { if (!tisch) return; const b = cv.getBoundingClientRect(), sx = Math.floor((e.clientX - b.left) / b.width * 3), sz = Math.floor((e.clientY - b.top) / b.height * 3), s = SID[sz * 3 + sx]; const t = table && table[s]; if (!t || t.done) return; t.rot = t.rot + 1; SND.play('papier'); if (t.rot % 4 === 0) { t.done = 1; setTimeout(() => { if (!table) return; const d = fresh[s]; delete table[s]; delete fresh[s]; freshN++; SND.play('bau'); act({ k: 'merge', s, d }); if (!Object.keys(table).length) $('#mapP').textContent = 'Alles eingeklebt. Jetzt sehen es alle.'; setTimeout(refreshMap, NET.mode === 'guest' ? 260 : 30); }, 330); } };
+    if (tisch) blattDrehen(cv);
   }, refreshMap);
+}
+// Lose Blätter von Hand drehen: anfassen und im Kreis ziehen, oder antippen für eine Vierteldrehung
+function blattDrehen(cv) {
+  let g = null, lauf = false; const wink = (e, t) => { const b = cv.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height * t.my, e.clientX - b.left - b.width * t.mx); };
+  const male = () => { if (!table || panel !== 'map') { lauf = false; return; } let rest = !!g; for (const s in table) { const t = table[s]; if (g && g.t === t) continue; if (Math.abs(t.vis - t.rot) > .004) { t.vis = lerp(t.vis, t.rot, .3); rest = true; } else if (t.vis !== t.rot) { t.vis = t.rot; fertig(+s, t); rest = true; } } drawBig(cv, true); if (rest) requestAnimationFrame(male); else lauf = false; }, los = () => { if (!lauf) { lauf = true; requestAnimationFrame(male); } };
+  const fertig = (s, t) => { if (((t.rot % 4) + 4) % 4 !== 0 || t.done) return; t.done = 1; SND.play('bau'); setTimeout(() => { if (!table) return; const d = fresh[s]; delete table[s]; delete fresh[s]; freshN++; act({ k: 'merge', s, d }); if (!Object.keys(table).length && $('#mapP')) setTimeout(() => { if (panel === 'map' && $('#mapP')) $('#mapP').textContent = 'Alles eingeklebt. Jetzt sehen es alle.'; }, NET.mode === 'guest' ? 420 : 60); setTimeout(refreshMap, NET.mode === 'guest' ? 260 : 30); }, 160); };
+  cv.onpointerdown = (e) => { if (g) return; const b = cv.getBoundingClientRect(), sx = Math.floor((e.clientX - b.left) / b.width * 3), sz = Math.floor((e.clientY - b.top) / b.height * 3), t = table && table[SID[sz * 3 + sx]]; if (!t || t.done) return; e.preventDefault(); t.mx = (sx + .5) / 3; t.my = (sz + .5) / 3; g = { t, id: e.pointerId, a: wink(e, t), x: e.clientX, y: e.clientY, weg: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) { } SND.play('papier'); los(); };
+  cv.onpointermove = (e) => { if (!g || e.pointerId !== g.id) return; g.weg = Math.max(g.weg, Math.hypot(e.clientX - g.x, e.clientY - g.y)); const a = wink(e, g.t), bb = cv.getBoundingClientRect(); if (g.weg > 7 && Math.hypot(e.clientX - bb.left - bb.width * g.t.mx, e.clientY - bb.top - bb.height * g.t.my) > 11) g.t.vis += angDiff(g.a, a) / (PI / 2); g.a = a; los(); };
+  cv.onpointerup = cv.onpointercancel = (e) => { if (!g || e.pointerId !== g.id) return; const t = g.t; t.rot = g.weg > 7 ? Math.round(t.vis) : Math.round(t.vis) + 1; if (t.vis === t.rot) t.vis += .01; SND.play(g.weg > 7 ? 'klick' : 'papier'); g = null; los(); };
 }
 function refreshMap() { if (panel !== 'map') return; const cv = $('#mapCv'); drawBig(cv, !!(table && Object.keys(table).length)); $('#mapI').innerHTML = kartenInfo(); }
 function panelTor() {
@@ -2463,8 +2521,8 @@ function panelTor() {
 // ---------- Menüs ----------
 const seg = (id, cur, opts) => `<div class="seg" data-seg="${id}">${opts.map(([v, t, s]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
 function segs(el, cb) { el.querySelectorAll('[data-seg]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.onclick = () => { g.querySelectorAll('button').forEach((q) => q.classList.remove('on')); b.classList.add('on'); SND.play('klick'); cb(g.dataset.seg, b.dataset.v); })); }
-const settingsHtml = () => `<label class="f">Grafik</label>${seg('q', CFG.q, [['auto', 'Automatisch'], ['niedrig', 'Sparsam'], ['mittel', 'Mittel'], ['hoch', 'Schön']])}<label class="f">Kamera</label>${seg('ego', CFG.ego ? 1 : 0, [[0, 'Hinter der Figur'], [1, 'Aus den Augen']])}<label class="f" for="sV">Lautstärke</label><input type="range" id="sV" min="0" max="1" step=".05" value="${CFG.vol}"><label class="f" for="sS">Umsehen: Empfindlichkeit</label><input type="range" id="sS" min=".4" max="2.2" step=".1" value="${CFG.sens}">`;
-function bindSettings(el) { segs(el, (k, v) => { if (k === 'q') { CFG.q = v; setQuality(v); } if (k === 'ego') CFG.ego = v === '1'; saveCfg(); }); $('#sV').oninput = (e) => SND.vol(+e.target.value); $('#sS').oninput = (e) => { CFG.sens = +e.target.value; saveCfg(); }; }
+const settingsHtml = () => `<label class="f">Grafik</label>${seg('q', CFG.q, [['auto', 'Automatisch'], ['niedrig', 'Sparsam'], ['mittel', 'Mittel'], ['hoch', 'Schön']])}<label class="f">Kamera</label>${seg('ego', CFG.ego ? 1 : 0, [[0, 'Hinter der Figur'], [1, 'Aus den Augen']])}<label class="f">Minikarte</label>${seg('dreh', CFG.dreh ? 1 : 0, [[0, 'Norden oben'], [1, 'Dreht sich mit']])}<label class="f" for="sV">Lautstärke</label><input type="range" id="sV" min="0" max="1" step=".05" value="${CFG.vol}"><label class="f" for="sS">Umsehen: Empfindlichkeit</label><input type="range" id="sS" min=".4" max="2.2" step=".1" value="${CFG.sens}">`;
+function bindSettings(el) { segs(el, (k, v) => { if (k === 'q') { CFG.q = v; setQuality(v); } if (k === 'ego') CFG.ego = v === '1'; if (k === 'dreh') CFG.dreh = v === '1'; saveCfg(); }); $('#sV').oninput = (e) => SND.vol(+e.target.value); $('#sS').oninput = (e) => { CFG.sens = +e.target.value; saveCfg(); }; }
 function panelPause() {
   paused = NET.mode === 'solo'; const g = NET.mode === 'guest';
   openPanel('pause', `<h2>${esc(W.name)}</h2><p>Tag ${W.day} · ${W.phase === 'night' ? 'Nacht' : 'Tag'} · gespielt ${Math.floor(W.play / 60)} Minuten${paused ? ' · angehalten' : ' · läuft weiter'}</p><div class="btns"><button class="btn g" id="pI">${NET.mode === 'solo' ? 'Freunde einladen' : 'Raum ' + NET.code}</button><button class="btn" id="pR">Spielregeln</button><button class="btn" id="pH">Anleitung</button></div>${settingsHtml()}<div class="btns">${g ? '<button class="btn l" id="pK">Welt bei mir sichern</button>' : ''}<button class="btn l" id="pQ">${g ? 'Raum verlassen' : 'Speichern und zum Titel'}</button></div>`, (el) => { bindSettings(el); $('#pI').onclick = panelInvite; $('#pR').onclick = panelRegeln; $('#pH').onclick = () => panelHelp(panelPause); if (g) $('#pK').onclick = () => NET.toHost({ t: 'welt?' }); $('#pQ').onclick = quitToTitle; });
@@ -2474,7 +2532,7 @@ function panelInvite() {
   const show = (ok, t) => { if (panel !== 'invite') return; if (!ok) { $('#ivT').textContent = t; return; } const url = location.origin + location.pathname + '#raum=' + NET.code; $('#ivT').textContent = NET.mode === 'host' ? 'Code ansagen oder Link schicken. Der Raum ist offen, solange dein Spiel läuft. ' + (O().max === 2 ? 'Platz ist für einen Freund.' : `Bis zu ${O().max} Läufer.`) : 'In diesem Raum seid ihr gerade.'; $('#ivB').innerHTML = `<div class="codeBig">${NET.code}</div><div class="plist" id="ivL"></div><div class="btns"><button class="btn g" id="ivS">Link teilen</button><button class="btn" id="ivW">Weiterspielen</button></div>`; const pl = () => $('#ivL').innerHTML = online().map((p) => `<span><i style="background:${FARBEN[p.col]}"></i>${esc(p.name)}</span>`).join(''); pl(); panelFn = pl; $('#ivW').onclick = closePanel; $('#ivS').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'HAIN', text: `Komm in meinen Hain! Code: ${NET.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link kopiert.', 'good'); $('#ivS').textContent = 'Link kopiert'; } } catch (e) { } }; };
   if (NET.mode === 'solo') NET.openRoom(show); else show(true);
 }
-const HILFE = [['Tagsüber', 'stehen die vier Tore offen. Im Hain hackt ihr Holz, brecht Steine, schneidet Fasern und baut Essen an. An der Werkbank entstehen Fackeln, Speere und mehr.'], ['Im Labyrinth', 'zeichnest du automatisch mit. Kleb deine Blätter am Kartentisch ein, dann sehen sie alle. Kisten und Schrott landen im Rucksack und erst im Hain im Lager.'], ['Der Gong', 'schlägt eine Minute vor Toresschluss. Wer draußen bleibt, ist draußen.'], ['Nachts', 'verschieben sich Mauern, und die Klirrer gehen um. Sie hören dich rennen und sehen dein Licht. Im Efeu mit den hellen Blüten bist du unsichtbar, solange dich keiner hineinschlüpfen sieht. Eine brennende Fackel hält sie auf Abstand.'], ['Fallen', 'Stachelplatten lösen nicht aus, wenn du schleichst, und im Sprint bist du schneller. Pendelklingen brauchen gutes Timing. Helle, gesprungene Platten brechen ein, geh am Rand vorbei. Klingeldraht lockt Klirrer an, du kannst ihn kappen. Klirrer, die dich jagen, laufen selbst in Stacheln und Klingen. Mit Fangeisen von der Werkbank hältst du sie fest.'], ['Spielregeln', 'Zeiten, Klirrer, Fallen, Baukosten und Helfer stellst du beim Anlegen einer Welt frei ein, oder später unter Pause.'], ['Klemmende Tore', 'Ist das eingestellt, schließen die Tore ab einer bestimmten Nacht nicht mehr ganz, und die Klirrer kommen in den Hain. Am Lagerfeuer und mit brennender Fackel halten sie Abstand. Fangeisen könnt ihr dann auch im Hain auslegen.'], ['Das Muster', 'Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Ihr findet sie auf den Stelen, vom Wachturm aus oder wenn eine alte Karte nicht mehr stimmt.'], ['Der Ausbruch', 'Legt die drei Hebel um, findet das letzte Tor in der Außenmauer, gebt das Muster ein und haltet durch, bis es offen ist.']];
+const HILFE = [['Tagsüber', 'stehen die vier Tore offen. Im Hain hackt ihr Holz, brecht Steine, schneidet Fasern und baut Essen an. An der Werkbank entstehen Fackeln, Speere und mehr.'], ['Im Labyrinth', 'zeichnest du automatisch mit. Kleb deine Blätter am Kartentisch ein, dann sehen sie alle. Kisten und Schrott landen im Rucksack und erst im Hain im Lager.'], ['Der Wachturm', 'Ist er gebaut, klettere an der Leiter hinauf. Oben siehst du weit über die Mauern, mit dem Fernrohr auch einzelne Gänge, Freunde und nachts die Lichter der Klirrer.'], ['Der Gong', 'schlägt eine Minute vor Toresschluss. Wer draußen bleibt, ist draußen.'], ['Nachts', 'ist es draußen stockdunkel, nimm Fackeln mit. Mauern verschieben sich, und die Klirrer gehen um. Sie hören dich rennen und sehen dein Licht. Im Efeu mit den hellen Blüten bist du unsichtbar, solange dich keiner hineinschlüpfen sieht. Eine brennende Fackel hält sie auf Abstand.'], ['Fallen', 'Stachelplatten lösen nicht aus, wenn du schleichst, und im Sprint bist du schneller. Pendelklingen brauchen gutes Timing. Helle, gesprungene Platten brechen ein, geh am Rand vorbei. Klingeldraht lockt Klirrer an, du kannst ihn kappen. Klirrer, die dich jagen, laufen selbst in Stacheln und Klingen. Mit Fangeisen von der Werkbank hältst du sie fest.'], ['Spielregeln', 'Zeiten, Klirrer, Fallen, Baukosten und Helfer stellst du beim Anlegen einer Welt frei ein, oder später unter Pause.'], ['Klemmende Tore', 'Ist das eingestellt, schließen die Tore ab einer bestimmten Nacht nicht mehr ganz, und die Klirrer kommen in den Hain. Am Lagerfeuer und mit brennender Fackel halten sie Abstand. Fangeisen könnt ihr dann auch im Hain auslegen.'], ['Das Muster', 'Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Ihr findet sie auf den Stelen, vom Wachturm aus oder wenn eine alte Karte nicht mehr stimmt.'], ['Der Ausbruch', 'Legt die drei Hebel um, findet das letzte Tor in der Außenmauer, gebt das Muster ein und haltet durch, bis es offen ist.']];
 function panelHelp(back) { openPanel('help', `<h2>So geht’s</h2>${HILFE.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}<p><b>Steuerung am Handy</b> Links ziehen: laufen. Weit ziehen: sprinten. Wenig ziehen: schleichen. Rechts wischen: umsehen. Großer Knopf: handeln, gedrückt halten zum Weitermachen.</p><p><b>Am Computer</b> WASD, Umschalt sprintet, C schleicht, Maus schaut, E handelt, Linksklick oder F sticht, Q Fackel, K Kreide, T Fangeisen, M Karte.</p><p>Version ${VERSION}</p>`, () => { if (back) $('#sheet').querySelector('[data-x]').onclick = back; }); }
 function lostPanel(code) { if (panel === 'weg') return; openPanel('weg', `<h2>Verbindung weg</h2><p>Der Raum ${code} antwortet nicht mehr. Du kannst es noch einmal versuchen oder mit deiner Kopie der Welt allein weitermachen.</p><div class="btns"><button class="btn g" id="lR">Neu verbinden</button><button class="btn" id="lA">Allein weiterspielen</button><button class="btn l" id="lQ">Zum Titel</button></div>`, (el) => { el.querySelector('[data-x]').remove(); $('#lR').onclick = () => { $('#lR').textContent = 'Verbinde …'; NET.joinRoom(code, (ok, t) => { if (ok) { panel = null; $('#panel').classList.add('hidden'); } else { $('#lR').textContent = 'Neu verbinden'; toast(t, 'bad'); } }); }; $('#lA').onclick = async () => { const w = JSON.parse(JSON.stringify(W)); NET.leave(); $('#net').textContent = ''; w.id = uid(10); w.code = raumCode(); w.name = (w.name + ' (Kopie)').slice(0, 26); for (const p of Object.values(w.players)) p.on = 0; panel = null; $('#panel').classList.add('hidden'); enterWorld(w, false); saveGame(); }; $('#lQ').onclick = () => { NET.leave(); panel = null; $('#panel').classList.add('hidden'); quitToTitle(); }; }); }
 
@@ -2534,11 +2592,11 @@ function updateHud(dt) {
   HUD.set('#noise', out && (W.phase !== 'day' || W.day > 1) ? (ME.hidden ? 'Versteckt' : ME.noise > 15 ? 'Laut: weithin zu hören' : ME.noise > 6 ? 'Hörbar' : 'Leise') : '');
   // Knöpfe
   const tb = $('#aTorch'); tb.classList.toggle('hidden', !(p.torch || p.burn > 0)); tb.classList.toggle('lit', !!p.lit); HUD.set('#aTorch small', p.burn > 0 ? Math.ceil(p.burn) + 's' : 'x' + p.torch); const hb = $('#aHit'); hb.classList.toggle('hidden', !p.w); HUD.set('#aHit small', String(p.wh));
-  const items = (out ? `<button class="ab" data-i="chalk" aria-label="Kreidepfeil">${ico('kreide')}</button>` : '') + (p.band ? `<button class="ab" data-i="band" aria-label="Verband">${ico('verband')}<small>${p.band}</small></button>` : '') + ((out || O().torAb) && p.fang ? `<button class="ab" data-i="fang" aria-label="Fangeisen auslegen">${ico('fang')}<small>${p.fang}</small></button>` : '') + (p.dose ? `<button class="ab" data-i="dose" aria-label="Klapperdose">${ico('dose')}<small>${p.dose}</small></button>` : ''); HUD.set('#aItems', items);
+  const items = (aufTurm() ? `<button class="ab${ME.zz > 1.2 ? ' lit' : ''}" data-i="rohr" aria-label="Fernrohr">${ico('rohr')}</button>` : '') + (out ? `<button class="ab" data-i="chalk" aria-label="Kreidepfeil">${ico('kreide')}</button>` : '') + (p.band ? `<button class="ab" data-i="band" aria-label="Verband">${ico('verband')}<small>${p.band}</small></button>` : '') + ((out || O().torAb) && p.fang ? `<button class="ab" data-i="fang" aria-label="Fangeisen auslegen">${ico('fang')}<small>${p.fang}</small></button>` : '') + (p.dose ? `<button class="ab" data-i="dose" aria-label="Klapperdose">${ico('dose')}<small>${p.dose}</small></button>` : ''); HUD.set('#aItems', items);
 }
 // Namen über den Köpfen
 const tags = new Map(); function updateTags() {
-  const seen = new Set(); for (const [k, r] of RT) { if (k === CFG.key) continue; const p = P_(k) || BOTS[k]; if (!p) continue; const d = dist2(r.x, r.z, ME.x, ME.z); if (d > (r.bot ? 9 : 45) || (!r.bot && d > 6 && !losClear(ME.x, ME.z, r.x, r.z))) continue; _p.set(r.vx ?? r.x, r.fl & F.UNTEN ? .8 : 2.15, r.vz ?? r.z).project(camera); if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) continue; seen.add(k); let e = tags.get(k); if (!e) { e = document.createElement('div'); e.className = 'names'; $('#nameTags').append(e); tags.set(k, e); } const h = r.bot ? '' : `<i><b style="width:${r.hp ?? (P_(k) ? P_(k).hp : 100)}%"></b></i>`, s = `<span style="color:${FARBEN[p.col]}">${esc(p.name)}</span>${r.fl & F.UNTEN ? ' braucht Hilfe!' : ''}${h}`; if (e._s !== s) { e._s = s; e.innerHTML = s; } e.style.transform = `translate(${(_p.x * .5 + .5) * innerWidth}px,${(-_p.y * .5 + .5) * VH}px) translate(-50%,-100%)`; }
+  const seen = new Set(); for (const [k, r] of RT) { if (k === CFG.key) continue; const p = P_(k) || BOTS[k]; if (!p) continue; const d = dist2(r.x, r.z, ME.x, ME.z); if (aufTurm() ? r.bot || d > 220 : d > (r.bot ? 9 : 45) || (!r.bot && d > 6 && !losClear(ME.x, ME.z, r.x, r.z))) continue; _p.set(r.vx ?? r.x, (r.fl & F.UNTEN ? .8 : 2.15) + (r.yy || 0), r.vz ?? r.z).project(camera); if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) continue; seen.add(k); let e = tags.get(k); if (!e) { e = document.createElement('div'); e.className = 'names'; $('#nameTags').append(e); tags.set(k, e); } const h = r.bot ? '' : `<i><b style="width:${r.hp ?? (P_(k) ? P_(k).hp : 100)}%"></b></i>`, s = `<span style="color:${FARBEN[p.col]}">${esc(p.name)}</span>${r.fl & F.UNTEN ? ' braucht Hilfe!' : ''}${h}`; if (e._s !== s) { e._s = s; e.innerHTML = s; } e.style.transform = `translate(${(_p.x * .5 + .5) * innerWidth}px,${(-_p.y * .5 + .5) * VH}px) translate(-50%,-100%)`; }
   for (const [k, e] of tags) if (!seen.has(k)) { e.remove(); tags.delete(k); }
 }
 
@@ -2547,7 +2605,7 @@ const tags = new Map(); function updateTags() {
 // =====================================================================
 const FIG = new Map(); let schar = null, worldView = null, shake = 0, hurtT = 0, lookIdle = 9, cy = 0, cp = .2, camD = 5, heartT = 0, grolT = 0, chores = 0, stepNo = 0;
 const inp = { jx: 0, jy: 0, jid: null, lid: null, lx: 0, ly: 0, ox: 0, oy: 0, main: false, keys: {}, shot: 0 };
-const myFlags = () => { const p = P_(CFG.key); let f = 0; if (p.lit) f |= F.FACKEL; if (p.w === 'speer') f |= F.SPEER; if (p.w === 'eisen') f |= F.EISEN; if (ME.sneak) f |= F.LEISE; if (ME.hidden) f |= F.VERSTECKT; if (p.down > 0) f |= F.UNTEN; if (ME.sleep) f |= F.SCHLAF; if (ME.pit) f |= F.GRUBE; return f; };
+const myFlags = () => { const p = P_(CFG.key); let f = 0; if (p.lit) f |= F.FACKEL; if (p.w === 'speer') f |= F.SPEER; if (p.w === 'eisen') f |= F.EISEN; if (ME.sneak) f |= F.LEISE; if (ME.hidden) f |= F.VERSTECKT; if (p.down > 0) f |= F.UNTEN; if (ME.sleep) f |= F.SCHLAF; if (ME.pit) f |= F.GRUBE; if (ME.turm && ME.turm.p !== 'runter' && ME.turm.p !== 'sturz') f |= F.TURM; return f; };
 
 // ---------- Eingabe ----------
 const joyEl = $('#joy'), knob = $('#knob');
@@ -2564,7 +2622,7 @@ addEventListener('pointermove', (e) => {
   else if (e.pointerId === inp.lid) { look(e.clientX - inp.lx, e.clientY - inp.ly); inp.lx = e.clientX; inp.ly = e.clientY; }
 });
 const pUp = (e) => { if (e.pointerId === inp.jid) joyEnd(); if (e.pointerId === inp.lid) inp.lid = null; }; addEventListener('pointerup', pUp); addEventListener('pointercancel', pUp);
-function look(dx, dy) { const s = CFG.sens * .0056; cy -= dx * s; cp = clamp(cp + dy * s * .8, -.75, 1.15); lookIdle = 0; }
+function look(dx, dy) { const s = CFG.sens * .0056 / (aufTurm() ? ME.zoom || 1 : 1); cy -= dx * s; cp = clamp(cp + dy * s * .8, -.75, 1.15); lookIdle = 0; }
 const hold = (el, dn, up) => { el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); SND.init(); try { el.setPointerCapture(e.pointerId); } catch (x) { } dn(); }); for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(k, () => up && up()); el.addEventListener('contextmenu', (e) => e.preventDefault()); };
 hold($('#aMain'), () => { inp.main = true; inp.tap = true; }, () => { inp.main = false; }); hold($('#aHit'), doHit); hold($('#aTorch'), () => act({ k: 'torch' }));
 $('#aItems').addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-i]'); if (!b) return; e.preventDefault(); useItem(b.dataset.i); });
@@ -2576,14 +2634,14 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { delete inp.keys[e.code]; if (e.code === 'KeyE' || e.code === 'Space') inp.main = false; }); addEventListener('blur', () => { inp.keys = {}; inp.main = false; joyEnd(); });
 function doHit() { const p = P_(CFG.key); if (!ME || !p.w || ME.hitT > 0 || p.down > 0 || ME.sleep) return; if (ME.hidden) leaveHide(); ME.hitT = .5; let yaw = ME.yaw, bd = 5; for (const m of MON) { if (m.st === 'tot' || m.st === 'grab') continue; const d = dist2(m.x, m.z, ME.x, ME.z); if (d < bd) { bd = d; yaw = Math.atan2(m.x - ME.x, m.z - ME.z); } } ME.yaw = yaw; SND.play('stich', ME.x, ME.z); setTimeout(() => ME && act({ k: 'hit', yaw }), 150); }
-function useItem(i) { if (!ME || P_(CFG.key).down > 0) return; if (i === 'band') act({ k: 'band' }); if (i === 'fang' && !ME.pit) act({ k: 'fang', x: ME.x + Math.sin(ME.yaw) * 1.1, z: ME.z + Math.cos(ME.yaw) * 1.1, r: ME.yaw }); if (i === 'chalk' && !inHain(ME.x, ME.z)) act({ k: 'chalk', x: ME.x + Math.sin(ME.yaw) * .9, z: ME.z + Math.cos(ME.yaw) * .9, r: ME.yaw }); if (i === 'dose') { let d = 14; while (d > 2 && !losClear(ME.x, ME.z, ME.x + Math.sin(cy) * d, ME.z + Math.cos(cy) * d)) d -= 1; d = Math.max(1.5, d - 1); act({ k: 'dose', x: ME.x + Math.sin(cy) * d, z: ME.z + Math.cos(cy) * d }); } }
+function useItem(i) { if (!ME || P_(CFG.key).down > 0) return; if (i === 'band') act({ k: 'band' }); if (i === 'rohr') { ME.zz = (ME.zz || 1) > 1.2 ? 1 : 3.2; SND.play('klick'); } if (i === 'fang' && !ME.pit) act({ k: 'fang', x: ME.x + Math.sin(ME.yaw) * 1.1, z: ME.z + Math.cos(ME.yaw) * 1.1, r: ME.yaw }); if (i === 'chalk' && !inHain(ME.x, ME.z)) act({ k: 'chalk', x: ME.x + Math.sin(ME.yaw) * .9, z: ME.z + Math.cos(ME.yaw) * .9, r: ME.yaw }); if (i === 'dose') { let d = 14; while (d > 2 && !losClear(ME.x, ME.z, ME.x + Math.sin(cy) * d, ME.z + Math.cos(cy) * d)) d -= 1; d = Math.max(1.5, d - 1); act({ k: 'dose', x: ME.x + Math.sin(cy) * d, z: ME.z + Math.cos(cy) * d }); } }
 
 for (const k of ['pointerup', 'touchend', 'click']) addEventListener(k, () => { if (!SND.ctx || SND.ctx.state !== 'running') SND.init(); }, { passive: true });
 
 // ---------- Was kann ich hier tun? ----------
 function leaveHide() { if (!ME.hidden) return; const n = ME.hidden; ME.hidden = null; ME.hin = 0; ME.x = n.x - DX[n.d] * 1.3; ME.z = n.z - DZ[n.d] * 1.3; SND.play('rupf', ME.x, ME.z); }
 function findAct() {
-  const p = P_(CFG.key); if (p.down > 0) return null; if (ME.sleep) return { id: 'wach', l: 'Aufstehen', ic: 'bett', tap: () => { ME.sleep = null; } }; if (ME.pit) return ME.y < -GT + .1 ? { id: 'klettern', l: 'Herausklettern', ic: 'lauf', dur: 2.2, a: 7, go: () => ausGrube(cy) } : null; if (ME.hidden) return { id: 'raus', l: 'Rauskommen', ic: 'efeu', tap: leaveHide };
+  const p = P_(CFG.key); if (p.down > 0) return null; if (ME.sleep) return { id: 'wach', l: 'Aufstehen', ic: 'bett', tap: () => { ME.sleep = null; } }; if (ME.turm) return aufTurm() ? { id: 'runter', l: 'Runterklettern', ic: 'lauf', tap: runterklettern } : null; if (ME.pit) return ME.y < -GT + .1 ? { id: 'klettern', l: 'Herausklettern', ic: 'lauf', dur: 2.2, a: 7, go: () => ausGrube(cy) } : null; if (ME.hidden) return { id: 'raus', l: 'Rauskommen', ic: 'efeu', tap: leaveHide };
   let best = null, bs = 1e9; const t = (d, o, pr = 0) => { const s = d - pr - (curAct && curAct.id === o.id ? (inp.main ? 2 : .35) : 0); if (s < bs) { bs = s; best = o; } }, ang = (x, z) => .7 * (1 - Math.cos(angDiff(ME.yaw, Math.atan2(x - ME.x, z - ME.z))));
   for (const [k, r] of RT) if (k !== CFG.key && r.fl & F.UNTEN && !r.bot) { const d = dist2(r.x, r.z, ME.x, ME.z); if (d < 2.9) t(d, { id: 'hilf' + k, l: 'Aufhelfen', ic: 'hilfe', dur: 2.4, a: 2, go: () => act({ k: 'revive', key: k }) }, 5); }
   for (const [k, r] of RT) if (k !== CFG.key && r.fl & F.GRUBE && !(r.fl & F.UNTEN)) { const d = dist2(r.x, r.z, ME.x, ME.z); if (d < 3.4) t(d, { id: 'zieh' + k, l: 'Hochziehen', ic: 'hilfe', dur: .8, a: 2, go: () => act({ k: 'zieh', key: k }) }, 4); }
@@ -2592,6 +2650,7 @@ function findAct() {
   if (inHain(ME.x, ME.z)) {
     for (const n of NODES) { const d = dist2(n.x, n.z, ME.x, ME.z); if (d < n.def.reach && nodeHp(n) > 0) t(d - n.def.r + ang(n.x, n.z), { id: n.id, l: n.def.n, ic: n.def.ic, rep: n.def.hp > 1 ? .62 : .75, at: n.def.hp > 1 ? .3 : .7, a: n.k === 'baum' ? 1 : n.k === 'fels' ? 10 : 2, face: n, go: () => act({ k: 'node', id: n.id }) }); }
     BEETE.forEach((b, i) => { if (i > 3 && !bauFertig('garten')) return; const d = Math.max(Math.abs(b.x - ME.x) - 1.9, Math.abs(b.z - ME.z) - 1.05, 0); if (d > 1.5) return; const q = W.beds[i], st = !q[0] ? ['Rüben säen', 'saat'] : q[1] >= 1 ? ['Ernten', 'essen'] : !q[2] ? ['Gießen', 'wasser'] : null; if (st) t(d + ang(b.x, b.z), { id: 'bed' + i + st[1], l: st[0], ic: st[1], dur: .7, a: 2, face: b, go: () => act({ k: 'bed', i }) }); });
+    if (bauFertig('turm')) { const [lx, lz] = turmPos(0, 3.1), d = dist2(lx, lz, ME.x, ME.z); if (d < 2.3) t(d - .6, { id: 'turm', l: 'Auf den Turm klettern', ic: 'turm', tap: klettern }); }
     for (const k in ORTE) { const o = ORTE[k], d = dist2(o.x, o.z, ME.x, ME.z); if (d < o.reach) t(d - o.r + ang(o.x, o.z), k === 'feuer' ? { id: k, l: `Essen (${W.store.essen} im Lager)`, ic: 'essen', dur: .9, a: 2, face: o, go: () => act({ k: 'eat' }) } : { id: k, l: o.n, ic: o.ic, tap: k === 'karte' ? () => panelMap(true) : panelCraft }, .3); }
     for (const b of BAUTEN) if (!bauFertig(b.id)) { const d = dist2(b.x, b.z, ME.x, ME.z); if (d < b.r + 1.9) { const s = W.built[b.id] || {}; t(Math.max(0, d - b.r) + .3, { id: 'bau' + b.id, l: `${b.n} bauen<br><small>${Object.keys(bauC(b)).map((k) => `${ico(k)} ${Math.min(s[k] || 0, bauC(b)[k])}/${bauC(b)[k]}`).join(' ')}</small>`, ic: 'bau', rep: .62, at: .3, a: 7, face: b, go: () => act({ k: 'build', id: b.id }) }); } }
     if (W.phase === 'night' && !belagert()) { for (const [x, z, r] of BETTEN) { const d = dist2(x, z, ME.x, ME.z); if (d < 1.9) t(d, { id: 'schlaf', l: 'Schlafen', ic: 'bett', tap: () => { ME.sleep = { x, z, r }; ME.yaw = r || 0; } }, .4); } if (bauFertig('huette') && dist2(-14, 12, ME.x, ME.z) < 4.2) t(.2, { id: 'schlaf', l: 'In der Hütte schlafen', ic: 'bett', tap: () => { ME.sleep = { x: ME.x, z: ME.z, r: .35 }; } }); }
@@ -2615,16 +2674,16 @@ function stepAct(dt) {
 function stepMe(dt) {
   const p = P_(CFG.key), K_ = inp.keys; let jx = inp.jx, jy = inp.jy; const kx = (K_.KeyD || K_.ArrowRight ? 1 : 0) - (K_.KeyA || K_.ArrowLeft ? 1 : 0), ky = (K_.KeyW || K_.ArrowUp ? 1 : 0) - (K_.KeyS || K_.ArrowDown ? 1 : 0);
   if (kx || ky) { const l = Math.hypot(kx, ky), m = K_.ShiftLeft || K_.ShiftRight ? 1.4 : K_.KeyC || K_.ControlLeft ? .45 : 1; jx = kx / l * m; jy = ky / l * m; } if (panel) jx = jy = 0;
-  let mag = Math.hypot(jx, jy); ME.hitT = Math.max(0, (ME.hitT || 0) - dt); ME.stMax = 100 * (p.shoes ? 1.45 : 1) * (p.rest ? 1.2 : 1) * (p.hun < 18 ? .55 : 1); if (ME.stam == null) ME.stam = ME.stMax;
+  let mag = Math.hypot(jx, jy); ME.hitT = Math.max(0, (ME.hitT || 0) - dt); const kraft = O().ausdauer >= 400 ? 1e9 : O().ausdauer / 100; ME.stMax = 100 * (p.shoes ? 1.45 : 1) * (p.rest ? 1.2 : 1) * (p.hun < 18 ? .55 : 1); if (ME.stam == null) ME.stam = ME.stMax;
   const a = stepAct(dt); const busy = (a && mag < .3) || p.down > 0; if (p.down > 0) { ME.hidden = ME.sleep = null; mag = 0; } if (ME.sleep) { if (mag > .7 || W.phase !== 'night' || belagert()) ME.sleep = null; mag = 0; } if (ME.hidden) { if (mag > .75) leaveHide(); else mag = 0; if (ME.hidden && !niches.includes(ME.hidden)) ME.hidden = null; }
-  if (ME.pit) mag = Math.min(mag, .5);
-  let sp = 0; ME.sneak = mag > .08 && mag < .55 ? 1 : 0; if (mag > .08 && !busy) { if (mag > 1.2 && !ME.tired && ME.stam > 0) { sp = 7.3; ME.stam -= dt * 10.5; if (ME.stam <= 0) ME.tired = 1; } else sp = mag < .55 ? 1.9 : lerp(3.6, 4.8, smooth(.55, .95, mag)); } if (sp < 7) ME.stam = Math.min(ME.stMax, ME.stam + dt * (sp > 3 ? 7 : 15)); if (ME.stam > 24) ME.tired = 0;
+  if (ME.pit) mag = Math.min(mag, .5); if (ME.turm) mag = 0;
+  let sp = 0; ME.sneak = mag > .08 && mag < .55 ? 1 : 0; if (mag > .08 && !busy) { if (mag > 1.2 && !ME.tired && ME.stam > 0) { sp = 7.3; ME.stam -= dt * 10.5 / kraft; if (ME.stam <= 0) ME.tired = 1; } else sp = mag < .55 ? 1.9 : lerp(3.6, 4.8, smooth(.55, .95, mag)); } if (sp < 7) ME.stam = Math.min(ME.stMax, ME.stam + dt * (sp > 3 ? 7 : 15)); if (ME.stam > 24) ME.tired = 0;
   const fx_ = Math.sin(cy), fz = Math.cos(cy), l = mag || 1; let vx = 0, vz = 0; if (sp) { vx = (fx_ * jy - fz * jx) / l * sp; vz = (fz * jy + fx_ * jx) / l * sp; } ME.vx = damp(ME.vx || 0, vx, sp ? 13 : 18, dt); ME.vz = damp(ME.vz || 0, vz, sp ? 13 : 18, dt);
   const ox = ME.x, oz = ME.z; ME.x += ME.vx * dt; ME.z += ME.vz * dt;
-  if (ME.hidden) { ME.x = damp(ME.x, ME.hidden.x, 9, dt); ME.z = damp(ME.z, ME.hidden.z, 9, dt); ME.yaw = dampA(ME.yaw, ME.hidden.ry, 9, dt); ME.vx = ME.vz = 0; } else if (ME.sleep) { ME.x = damp(ME.x, ME.sleep.x, 6, dt); ME.z = damp(ME.z, ME.sleep.z, 6, dt); ME.yaw = dampA(ME.yaw, ME.sleep.r || 0, 8, dt); } else if (ME.pit) { /* Grube begrenzt die Bewegung in stepFallMe */ } else if (!(p.esc && (W.phase === 'ende' || W.won))) { collide(ME, .42); if (!inGrid(cellOf(ME.x), cellOf(ME.z))) { const q = GEO.exit, e = edgePos(q.e), o = (ME.x - e.x) * DX[q.d] + (ME.z - e.z) * DZ[q.d]; if (exitOpen > .5 && o > 2.2 && !ME.freiT) { ME.freiT = 1; act({ k: 'frei' }); } else if (W.phase !== 'ende' && !W.won && !(ME.verT > U.time.value)) { ME.verT = U.time.value + 2; act({ k: 'verirrt' }); } } } else { const e = edgePos(GEO.exit.e), d = GEO.exit.d; ME.x = clamp(ME.x, e.x - (DX[d] ? 18 : 3), e.x + (DX[d] ? 18 : 3)); ME.z = clamp(ME.z, e.z - (DZ[d] ? 18 : 3), e.z + (DZ[d] ? 18 : 3)); }
+  if (ME.hidden) { ME.x = damp(ME.x, ME.hidden.x, 9, dt); ME.z = damp(ME.z, ME.hidden.z, 9, dt); ME.yaw = dampA(ME.yaw, ME.hidden.ry, 9, dt); ME.vx = ME.vz = 0; } else if (ME.sleep) { ME.x = damp(ME.x, ME.sleep.x, 6, dt); ME.z = damp(ME.z, ME.sleep.z, 6, dt); ME.yaw = dampA(ME.yaw, ME.sleep.r || 0, 8, dt); } else if (ME.turm) { /* stepTurm setzt die Position */ } else if (ME.pit) { /* Grube begrenzt die Bewegung in stepFallMe */ } else if (!(p.esc && (W.phase === 'ende' || W.won))) { collide(ME, .42); if (!inGrid(cellOf(ME.x), cellOf(ME.z))) { const q = GEO.exit, e = edgePos(q.e), o = (ME.x - e.x) * DX[q.d] + (ME.z - e.z) * DZ[q.d]; if (exitOpen > .5 && o > 2.2 && !ME.freiT) { ME.freiT = 1; act({ k: 'frei' }); } else if (W.phase !== 'ende' && !W.won && !(ME.verT > U.time.value)) { ME.verT = U.time.value + 2; act({ k: 'verirrt' }); } } } else { const e = edgePos(GEO.exit.e), d = GEO.exit.d; ME.x = clamp(ME.x, e.x - (DX[d] ? 18 : 3), e.x + (DX[d] ? 18 : 3)); ME.z = clamp(ME.z, e.z - (DZ[d] ? 18 : 3), e.z + (DZ[d] ? 18 : 3)); }
   ME.speed = dt > 0 ? Math.min(8, dist2(ox, oz, ME.x, ME.z) / dt) : 0; if (ME.hidden || ME.sleep) ME.speed = 0; if (sp && Math.hypot(ME.vx, ME.vz) > .3) ME.yaw = dampA(ME.yaw, Math.atan2(ME.vx, ME.vz), 11, dt); ME.noise = damp(ME.noise || 0, ME.speed < .4 ? 0 : ME.sneak ? 3 : ME.speed > 5.6 ? 21 : 11, 9, dt); ME.sp = ME.speed;
   // Kamera dreht beim Laufen sanft mit
-  lookIdle += dt; if (inp.jid != null && mag > .3 && !ME.hidden) cy -= clamp(jx, -1, 1) * dt * 1.55 * (lookIdle > .25 ? 1 : .25);
+  lookIdle += dt; if (inp.jid != null && !ME.turm && mag > .3 && !ME.hidden) cy -= clamp(jx, -1, 1) * dt * 1.55 * (lookIdle > .25 ? 1 : .25);
   ME.a = p.down > 0 ? 6 : ME.sleep ? 5 : ME.hidden ? 4 : ME.hitT > .1 ? 3 : busy || (a && mag < .3) ? a : 0; ME.fl = myFlags();
   // Kartieren (nur bei Tag), Entdecken, Heimkommen
   const cx = cellOf(ME.x), cz = cellOf(ME.z), out = !inHainC(cx, cz); if (out && W.phase !== 'night' && (cx !== ME.cx || cz !== ME.cz)) { record(cx, cz); for (let d = 0; d < 4; d++) { let x = cx, z = cz; for (let i = 0; i < 3; i++) { if (edgeSolid(edgeAt(x, z, d)) || EK[edgeAt(x, z, d)] === K.TOR || EK[edgeAt(x, z, d)] === K.ENDE) break; x += DX[d]; z += DZ[d]; record(x, z); } } } ME.cx = cx; ME.cz = cz;
@@ -2637,12 +2696,13 @@ const _hf = new Int16Array(N * N); function homeDist() { distField(cellOf(ME.x),
 function camCol(x, z) { const s = sectorOf(cellOf(x), cellOf(z)); if (s >= 0) { const q = GEO.poi[s]; return (x - cellC(q[0])) ** 2 + (z - cellC(q[1])) ** 2 < .8; } if (!inHain(x, z)) return false; for (const c of COL) if (c.r > .3 && c.r < 2 && (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + .25) ** 2 && (!c.on || c.on())) return true; return false; }
 const cLook = new V3(), cPos = new V3();
 function stepCam(dt) {
+  stepFov(); if (aufTurm()) return turmCam();
   if (ME.pit) { const s = Math.sin(cy), c = Math.cos(cy); const k = clamp(-ME.y / GT, 0, 1); let b = lerp(2.4, 1.55, k); while (b > .3 && pointSolid(ME.x - s * b, ME.z - c * b, .42)) b -= .15; camera.position.set(ME.x - s * b, lerp(2.2, 2.9, k), ME.z - c * b); camera.lookAt(ME.x + s * .25, ME.y + 1.1, ME.z + c * .25); camD = b; ME.ph = 1.6; return; }
   const ego = (ME.hidden || CFG.ego) && !ME.sleep && !(P_(CFG.key).down > 0), down = P_(CFG.key).down > 0, ph = down || ME.sleep ? .6 : ME.hidden ? 1.15 : ME.sneak ? 1.35 : 1.62; ME.ph = damp(ME.ph || 1.6, ph, 8, dt); const cc = Math.cos(cp), dx = Math.sin(cy) * cc, dy = -Math.sin(cp), dz = Math.cos(cy) * cc;
   if (ego) { const hn = ME.hidden; if (hn) { if (!ME.hin) { ME.hin = 1; cy = hn.ry; cp = .04; } const o = .55; camera.position.set(ME.x + Math.sin(hn.ry) * o, ME.ph + .12, ME.z + Math.cos(hn.ry) * o); camD = .3; } const b = Math.sin((FIG.get(CFG.key) || { ph: 0 }).ph * 1) * .03 * clamp(ME.speed / 5, 0, 1); if (!hn) camera.position.set(ME.x + Math.sin(ME.yaw) * .12, ME.ph + .1 + b, ME.z + Math.cos(ME.yaw) * .12); camD = .3; }
   else { ME.hin = 0;
     const want = ME.sleep || down ? 5 : PORTRAIT ? 5.1 : 4.6, rx = -Math.cos(cy), rz = Math.sin(cy), so = ME.hidden ? 0 : .42; let px = ME.x, pz = ME.z; if (so && !pointSolid(px + rx * so, pz + rz * so, .3)) { px += rx * so; pz += rz * so; }
-    let d = .1; for (; d < want; d += .12) if (pointSolid(px - dx * d, pz - dz * d, .42) || ME.ph - dy * d < .22 || camCol(px - dx * d, pz - dz * d)) break; d = Math.max(.06, Math.min(d - .1, want)); camD = d < camD ? d : damp(camD, d, 4, dt); /* nie durch die Wand: sofort heran, langsam zurück */ camera.position.set(px - dx * camD, Math.max(.2, ME.ph - dy * camD + .12), pz - dz * camD);
+    let d = .1; for (; d < want; d += .12) if (pointSolid(px - dx * d, pz - dz * d, .42) || ME.ph - dy * d + (ME.y || 0) < .22 || camCol(px - dx * d, pz - dz * d)) break; d = Math.max(.06, Math.min(d - .1, want)); camD = d < camD ? d : damp(camD, d, 4, dt); /* nie durch die Wand: sofort heran, langsam zurück */ camera.position.set(px - dx * camD, Math.max(.2, ME.ph - dy * camD + .12 + (ME.y || 0)), pz - dz * camD);
   }
   if (shake > .001) { shake = damp(shake, 0, 1.8, dt); camera.position.x += (Math.random() - .5) * shake * .14; camera.position.y += (Math.random() - .5) * shake * .14; }
   camera.lookAt(camera.position.x + dx, camera.position.y + dy, camera.position.z + dz); if (shake > .02) camera.rotateZ((Math.random() - .5) * shake * .012);
@@ -2686,7 +2746,9 @@ function onFx(k, d) {
     case 'schnapp': SND.play('schnapp', d.x, d.z); SND.play('schrei', d.x, d.z); puff(d.x, .4, d.z, 12, 'funke'); eisenZu(d); if (near(d.x, d.z) < 45) toast('Ein Fangeisen hat zugeschnappt!', 'good'); break;
     case 'leg': SND.play('bau', d.x, d.z); break; case 'aua2': break;
     case 'raushilf': if (ME.pit) ausGrube(Math.atan2(d.x - ME.x, d.z - ME.z)); break;
-    case 'tp': ME.pit = null; ME.y = 0; ME.px = ME.pz = null; ME.x = d.x; ME.z = d.z; ME.vx = ME.vz = 0; ME.hidden = null; ME.freiT = 0; ME.wasOut = false; cy = PI; { const r = RT.get(CFG.key); if (r) { r.tp = 0; } } break;
+    case 'ruettel': shake = 2.2; hurtT = .35; toast(d.n === 1 ? 'Die Klirrer rütteln am Turm. Klettere runter!' : 'Der Turm schwankt!', 'bad'); break;
+    case 'absturz': if (ME.turm) { ME.turm = { p: 'sturz', vy: 2 }; [ME.x, ME.z] = turmPos(0, 3.7); ME.zoom = 1; } break;
+    case 'tp': ME.turm = null; ME.zoom = 1; ME.pit = null; ME.y = 0; ME.px = ME.pz = null; ME.x = d.x; ME.z = d.z; ME.vx = ME.vz = 0; ME.hidden = null; ME.freiT = 0; ME.wasOut = false; cy = PI; { const r = RT.get(CFG.key); if (r) { r.tp = 0; } } break;
     case 'wach': fade(true, 'Du wachst im Hain auf.<br>Dein Rucksack liegt noch draußen.'); setTimeout(() => fade(false), 2300); ME.stam = 100; break;
     case 'treffer': SND.play('treffer', d.x, d.z); puff(d.x, 1.3, d.z, 12, 'funke', 1.2); break; case 'kaputt': SND.play('tot', d.x, d.z); puff(d.x, 1, d.z, 26, 'funke', 1.6); puff(d.x, 1, d.z, 8, 'rauch'); break;
     case 'frei': SND.play('sieg'); shake = 1.4; banner('Das Tor ist offen', 'Lauft!', 5); break;
@@ -2709,13 +2771,13 @@ function resetSync() { for (const n of NODES) n.v = null; syncWorld.l = syncWorl
 function stepFigs(dt) {
   for (const [k, r] of RT) { const p = P_(k) || BOTS[k]; if (!p) continue; let f = FIG.get(k); const key = p.col + ':' + p.look; if (f && f.key !== key) { f.dispose(); FIG.delete(k); f = null; } if (!f) { f = new Figur(FARBEN[p.col], p.look); f.key = key; f.onStep = (sp) => SND.play('schritt', f.x, f.z, sp > 5.5 ? 1.5 : sp < 2.4 ? .35 : 1); FIG.set(k, f); }
     const me = k === CFG.key; if (me) { r.vx2 = r.x; r.vz2 = r.z; } else { if (r.px == null || dist2(r.px, r.pz, r.x, r.z) > 9) { r.px = r.x; r.pz = r.z; r.py = r.yaw; } const q = NET.mode === 'solo' || r.bot && isHost ? 30 : 11; r.px = damp(r.px, r.x, q, dt); r.pz = damp(r.pz, r.z, q, dt); r.py = dampA(r.py, r.yaw, 12, dt); if (!r.bot || NET.mode === 'guest') { r.vx = r.px; r.vz = r.pz; } }
-    const fl = r.fl; f.update(dt, { x: me ? r.x : r.px, z: me ? r.z : r.pz, yaw: me ? r.yaw : r.py, y: me ? r.y || 0 : fl & F.GRUBE ? -GT + .02 : 0, sanft: !me, speed: me ? r.speed : r.sp || 0, a: r.a, torch: fl & F.FACKEL, weapon: fl & F.EISEN ? 'eisen' : fl & F.SPEER ? 'speer' : null, sneak: fl & F.LEISE });
-    f.root.visible = !(me && (camD < .75)); if (me && camD < .75) f.hl.visible = f.hr.visible = false; if (fl & F.FACKEL && !(fl & (F.UNTEN | F.SCHLAF))) lightSrc.push({ x: f.torchPos.x, y: f.torchPos.y + .35, z: f.torchPos.z, col: 0xff9a48, int: lerp(7, 34, ENV.night), r: 19 });
+    const fl = r.fl; f.update(dt, { x: me ? r.x : r.px, z: me ? r.z : r.pz, yaw: me ? r.yaw : r.py, y: me ? r.y || 0 : fl & F.GRUBE ? -GT + .02 : (r.yy = clamp((r.yy || 0) + (fl & F.TURM ? 1 : -1.6) * dt * TURM_H / TURM_T, 0, TURM_H + .15)), sanft: !me && !r.yy, speed: me ? r.speed : r.sp || 0, a: r.a, torch: fl & F.FACKEL, weapon: fl & F.EISEN ? 'eisen' : fl & F.SPEER ? 'speer' : null, sneak: fl & F.LEISE });
+    f.root.visible = !(me && (camD < .75)); if (me && camD < .75) f.hl.visible = f.hr.visible = false; if (fl & F.FACKEL && !(fl & (F.UNTEN | F.SCHLAF))) lightSrc.push({ x: f.torchPos.x, y: f.torchPos.y + .35, z: f.torchPos.z, col: 0xff9a48, int: lerp(7, 52, ENV.night), r: lerp(19, 27, ENV.night) });
   }
   for (const [k, f] of FIG) if (!RT.has(k)) { f.dispose(); FIG.delete(k); }
 }
 function worldLights() {
-  const n = ENV.night, F_ = ORTE.feuer; lightSrc.push({ x: F_.x, y: 1.2, z: F_.z, col: 0xff8f3c, int: lerp(8, 46, n), r: 20 }); if (n > .05) { for (const l of hainLights) lightSrc.push({ x: l.x, y: 2.1, z: l.z, col: 0xffa850, int: 16 * n, r: 11 }); for (const g of gateMeshes.fires) lightSrc.push({ x: g.x, y: 4.6, z: g.z, col: 0xff8f3c, int: 34 * n, r: 18 }); } if (hainLights.mat) hainLights.mat.color.setHex(n > .05 ? 0xffc870 : 0x8a7a5c); for (const g of hainLights.glows || []) g.material.opacity = .75 * n;
+  const n = ENV.night, F_ = ORTE.feuer; if (ME && !ME.turm && n > .05 && !(ME.fl & F.FACKEL)) lightSrc.push({ x: ME.x - Math.sin(cy) * .9, y: 2.3, z: ME.z - Math.cos(cy) * .9, col: 0x8fb0e6, int: 15 * n * (1 - .85 * W.opts.dunkel / 100), r: 8, flick: 0 }); lightSrc.push({ x: F_.x, y: 1.2, z: F_.z, col: 0xff8f3c, int: lerp(8, 88, n), r: 28 }); if (n > .05) { for (const l of hainLights) lightSrc.push({ x: l.x, y: 2.1, z: l.z, col: 0xffa850, int: 36 * n, r: 16 }); for (const g of gateMeshes.fires) lightSrc.push({ x: g.x, y: 4.6, z: g.z, col: 0xff8f3c, int: 52 * n, r: 22 }); } if (hainLights.mat) hainLights.mat.color.setHex(n > .05 ? 0xffc870 : 0x8a7a5c); for (const g of hainLights.glows || []) g.material.opacity = .75 * n;
   if (bauFertig('schmiede')) lightSrc.push({ x: -16.6, y: 1.7, z: -5.6, col: 0xff7a2c, int: lerp(5, 22, n), r: 12 }); for (const o of poiObj) { o.gl.material.opacity = .22 + .12 * Math.sin(U.time.value * 2 + o.s) + n * .25; if (o.beam.visible) o.beam.material.uniforms.o.value = lerp(.05, .4, n); if (o.arm) o.arm.rotation.x = damp(o.arm.rotation.x, o.armT ?? -1.05, 5, 1 / 60); if (n > .3) lightSrc.push({ x: o.x, y: 2.6, z: o.z, col: o.on ? 0xffb060 : 0x6fc4ff, int: 12 * n, r: 12, flick: 0 }); }
   if (exitMesh) { const on = W.phase !== 'ende' && hebelN() >= 3; exitMesh.glow.material.opacity = on ? .8 : .15; if (exitOpen > .05) { const e = exitMesh.grp.position; lightSrc.push({ x: e.x - DX[GEO.exit.d] * 2, y: 4, z: e.z - DZ[GEO.exit.d] * 2, col: 0xffe2a8, int: 130 * exitOpen, r: 30, flick: 0 }); } }
 }
@@ -2759,7 +2821,7 @@ function step(dt) {
 // Figur-Vorschau im Menü
 let pv = null; function previewFig() { if (!pv) { pv = { s: new THREE.Scene(), c: new THREE.PerspectiveCamera(30, 600 / 420, .1, 20) }; pv.s.add(new THREE.HemisphereLight(0xdfeaf2, 0x6a5a40, 2.1)); const d = new THREE.DirectionalLight(0xffe2b8, 3); d.position.set(2, 3, 4); pv.s.add(d); pv.c.position.set(0, 1.25, 3.9); pv.c.lookAt(0, .93, 0); } if (pv.f) pv.f.dispose(); pv.f = new Figur(FARBEN[CFG.col], CFG.look, pv.s); pv.f.ph = 0; }
 function drawPreview(dt) { const cv = $('#figCv'); if (!cv || !pv || !pv.f) return; pv.t = (pv.t || 0) + dt; pv.f.update(dt, { x: 0, z: 0, yaw: Math.sin(pv.t * .7) * .75, speed: 0, a: pv.t % 7 < 1.6 ? 9 : 0 }); const s = new THREE.Vector2(); renderer.getSize(s); const pr = renderer.getPixelRatio(); renderer.setPixelRatio(1); renderer.setSize(600, 420, false); renderer.setClearColor(0xd9c795, 1); renderer.render(pv.s, pv.c); cv.getContext('2d').drawImage(canvas, 0, 0); renderer.setPixelRatio(pr); renderer.setSize(s.x, s.y, false); }
-function draw() { if (panel === 'fig') { drawPreview(1 / 60); } if (stepNo % Q.every === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
+function draw() { if (panel === 'fig') { drawPreview(1 / 60); } if (stepNo % (turmBlick() > .5 ? 10 : Q.every) === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
 let last = performance.now(), manual = false;
 function frame(now) { requestAnimationFrame(frame); if (manual) return; const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); draw(); }
 // Läuft der Host im Hintergrund, geht die Welt für die Gäste weiter
@@ -2775,7 +2837,7 @@ let wake = null; async function lockScreen() { try { wake = await navigator.wake
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   } catch (e) { console.error(e); $('#loading span').textContent = 'Das hat nicht geklappt: ' + (e.message || e) + ' – bitte Seite neu laden.'; }
 })();
-if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, FALLEN: () => FALLEN, normOpts, setzeRegeln, belagert, klemmt, bauC, klirrerZahl, panelRegeln, panelNew, torSoll, klingeX, fallOffen, U, P_, fresh: () => fresh, panelMap, panelCraft, panelTor, panelPause, THREE, mats: () => ({ matPanel, matStone }), gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
+if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, FALLEN: () => FALLEN, normOpts, klettern, runterklettern, aufTurm, TURM_H, turmPos, setzeRegeln, belagert, klemmt, bauC, klirrerZahl, panelRegeln, panelNew, torSoll, klingeX, fallOffen, U, P_, hurt, fresh: () => fresh, table: () => table, SID, panelMap, panelCraft, panelTor, panelPause, THREE, mats: () => ({ matPanel, matStone }), gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
 
 </script>
 </body>
