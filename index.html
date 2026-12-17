@@ -15,6 +15,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>HAIN</title>
+<script>
+// Als App auf dem iPhone meldet Safari die Höhe ohne Statusleiste; dann bliebe unten ein Streifen frei.
+window.vollHoehe = function () {
+  var h = innerHeight;
+  if (navigator.standalone === true) { var g = Math.max(screen.width, screen.height), k = Math.min(screen.width, screen.height), v = h > innerWidth ? g : k; if (v > h && v - h < 130) h = v; }
+  document.documentElement.style.setProperty('--H', h + 'px'); return h;
+};
+vollHoehe();
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
@@ -34,27 +43,27 @@
   --glut:#f2a33c; --efeu:#8fb565; --rot:#d8513a; --perg:#e7d8b3; --perg2:#d3be8e; --tinte:#2b2118; --mond:#a9c4ee;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--tief);color:var(--kreide);
+html,body{margin:0;height:var(--H,100vh);overflow:hidden;background:var(--tief);color:var(--kreide);
   font-family:'Grenze',Georgia,serif;font-weight:600;font-size:17px;line-height:1.25;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--glut);outline-offset:2px}
 .hidden{display:none!important}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#c{position:fixed;left:0;top:0;width:100%;height:var(--H,100vh);display:block;touch-action:none}
 svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor}
 .got{font-family:'Grenze Gotisch','Grenze',serif;font-weight:700}
 
 /* Stimmung über dem Bild */
-#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(4,10,9,.52) 100%)}
-#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(170,28,14,.75) 100%);transition:opacity .5s}
-#hide{position:fixed;inset:-4%;pointer-events:none;opacity:0;transition:opacity .5s;background-size:100% 100%}
-#fade{position:fixed;inset:0;pointer-events:none;background:#050a09;opacity:0;transition:opacity .9s;display:grid;place-items:center;text-align:center;z-index:40;padding:30px}
+#vig{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(4,10,9,.52) 100%)}
+#hurt{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(170,28,14,.75) 100%);transition:opacity .5s}
+#hide{position:fixed;left:-4%;right:-4%;top:-4%;height:calc(var(--H,100vh)*1.08);pointer-events:none;opacity:0;transition:opacity .5s;background-size:100% 100%}
+#fade{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;background:#050a09;opacity:0;transition:opacity .9s;display:grid;place-items:center;text-align:center;z-index:40;padding:30px}
 #fade.on{opacity:1}
 #fade div{font-size:24px;max-width:22em}
 
 /* ---------- HUD ---------- */
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#hud{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 #dial{position:absolute;top:calc(var(--st) + 4px);left:50%;transform:translateX(-50%);width:158px;text-align:center}
 #dial svg{width:158px;height:62px;display:block;overflow:visible}
 #dialTxt{font-size:15px;margin-top:-17px;white-space:nowrap}
@@ -117,8 +126,8 @@ svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curre
 #dirH i{position:absolute;width:74px;height:22px;margin:-11px 0 0 -37px;background:radial-gradient(ellipse at 50% 100%,rgba(216,81,58,.95),transparent 70%);opacity:0}
 
 /* ---------- Tafeln ---------- */
-.scr{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(5,11,9,.42)}
-.sheet{width:min(560px,100%);max-height:calc(100% - var(--st) - 20px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--perg);color:var(--tinte);
+.scr{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(5,11,9,.42)}
+.sheet{width:min(560px,100%);max-height:calc(var(--H,100vh) - var(--st) - 20px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--perg);color:var(--tinte);
   padding:18px 18px calc(var(--sb) + 18px);clip-path:polygon(0 9px,4% 3px,11% 8px,19% 2px,28% 7px,37% 1px,46% 6px,55% 2px,64% 8px,73% 3px,82% 7px,91% 1px,100% 6px,100% 100%,0 100%)}
 .sheet h2{font-family:'Grenze Gotisch','Grenze',serif;font-weight:700;font-size:33px;line-height:1;margin:4px 44px 4px 0}
 .sheet p{margin:0 0 12px;font-weight:400;font-size:17px;max-width:34em}
@@ -150,7 +159,7 @@ svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curre
 .leg span{display:inline-flex;gap:5px;align-items:center}
 
 /* ---------- Titel ---------- */
-#title{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--st) + 5vh) calc(var(--sr) + 24px) calc(var(--sb) + 22px) calc(var(--sl) + 24px);
+#title{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);z-index:25;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--st) + 5vh) calc(var(--sr) + 24px) calc(var(--sb) + 22px) calc(var(--sl) + 24px);
   background:linear-gradient(180deg,rgba(8,16,14,.5) 0,transparent 34%,transparent 46%,rgba(8,16,14,.82) 100%)}
 #title h1{margin:0;font-family:'Grenze Gotisch','Grenze',serif;font-weight:900;font-size:clamp(92px,31vw,190px);line-height:.74;letter-spacing:-.015em;text-shadow:0 4px 26px rgba(0,0,0,.45)}
 #title .sub{font-size:21px;margin-top:16px;max-width:17em;text-shadow:0 1px 6px rgba(0,0,0,.7)}
@@ -182,7 +191,7 @@ input[type=range]{width:100%;accent-color:#2b2118;height:32px}
 .seg[data-seg=look]{display:grid;grid-template-columns:repeat(3,1fr)}
 .cols button{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(43,33,24,.35)}
 .cols button.on{border-color:var(--tinte);box-shadow:inset 0 0 0 3px var(--perg)}
-#loading{position:fixed;inset:0;z-index:60;background:var(--tief);display:grid;place-items:center;text-align:center;transition:opacity .8s}
+#loading{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);z-index:60;background:var(--tief);display:grid;place-items:center;text-align:center;transition:opacity .8s}
 #loading b{font-family:'Grenze Gotisch','Grenze',serif;font-weight:900;font-size:72px;line-height:1;display:block}
 #loading i{display:block;width:190px;height:3px;background:rgba(241,234,219,.2);margin:14px auto 8px}
 #loading i u{display:block;height:100%;width:4%;background:var(--glut);transition:width .3s}
@@ -279,7 +288,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const $ = (s) => document.querySelector(s);
 const PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -406,6 +415,7 @@ function deriveWorld(seed) {
     g.exit = { s, d, c, e: edgeAt(c[0], c[1], d) };
     if (Math.abs(c[0] - g.poi[s][0]) + Math.abs(c[1] - g.poi[s][1]) >= 6) break;
   }
+  { const { c, d } = g.exit; g.con = [cellC(c[0]) + DX[d] * .4, cellC(c[1]) + DZ[d] * .4]; }      // Bedienpult
   // Durchgänge zwischen benachbarten Sektoren (wandern nie)
   g.pass = [];
   for (let i = 0; i < 8; i++) {
@@ -446,6 +456,7 @@ function deriveWorld(seed) {
     if (onHX || onHZ) k = 2;
     if (onHX && (z === 19 || z === 20)) k = 0;
     if (onHZ && (x === 19 || x === 20)) k = 0;
+    if (k === 1 && (x === 0 || z === 0 || x === N || z === N)) k = 3;        // Außenmauer ist dicker, also auch ihre Pfeiler
     g.pillar[z * (N + 1) + x] = k;
   }
   return g;
@@ -505,8 +516,8 @@ function nichesOf(g, shifts) {
       if (!solid) continue;
       let close = false; for (const q of list) if (q.s === s && Math.abs(q.cx - x) + Math.abs(q.cz - z) < 3) close = true;
       if (close) continue;
-      used.add(z * N + x); n++;
-      list.push({ id: 'n' + (z * N + x), s, cx: x, cz: z, d, x: cellC(x) + DX[d] * (CELL / 2 - WT - 0.5), z: cellC(z) + DZ[d] * (CELL / 2 - WT - 0.5) });
+      used.add(z * N + x); n++; const w = k === K.AUSSEN ? 1.3 : WT;
+      list.push({ id: 'n' + (z * N + x), s, cx: x, cz: z, d, w, x: cellC(x) + DX[d] * (CELL / 2 - w - 0.5), z: cellC(z) + DZ[d] * (CELL / 2 - w - 0.5) });
     }
   }
   return list;
@@ -527,9 +538,10 @@ function lootOf(g, day) {
 }
 
 // ---------- Kollision ----------
+const PH = [0, 1, 2.12, 1.45];      // halbe Breite der Pfeiler: –, Labyrinth, Hain, Außenmauer
 function edgeSolid(e) {
   switch (EK[e]) {
-    case K.INNEN: return wallH[e] > 0.25;
+    case K.INNEN: return wallH[e] > 0.07;        // sobald die Oberkante aus dem Boden ragt
     case K.GRENZE: case K.HAIN: case K.AUSSEN: return true;
     case K.TOR: return gateOpen < 0.12;
     case K.ENDE: return exitOpen < 0.5;
@@ -545,6 +557,7 @@ function pushBox(p, r, bx, bz, hx, hz) {
   if (cx > 0 && cz > 0) { const l = Math.hypot(cx, cz); if (l >= r || l < 1e-5) return; const f = (r - l) / l; p.x += Math.sign(dx) * cx * f; p.z += Math.sign(dz) * cz * f; return; }
   if (ox < oz) p.x += (dx < 0 ? -ox : ox); else p.z += (dz < 0 ? -oz : oz);
 }
+function pushRound(p, r, x, z, R) { const dx = p.x - x, dz = p.z - z, m = R + r, q = dx * dx + dz * dz; if (q < m * m && q > 1e-6) { const l = Math.sqrt(q); p.x = x + dx / l * m; p.z = z + dz / l * m; } }
 const GATEW = 9, GSLAB = 0.8;        // halbe Breite der Toröffnung, halbe Dicke der Torflügel
 function collide(p, r, ghost) {
   const cx = cellOf(p.x), cz = cellOf(p.z);
@@ -553,13 +566,13 @@ function collide(p, r, ghost) {
   for (let d = 0; d < 4; d++) {
     const e = edgeAt(cx, cz, d), k = EK[e];
     if (k === K.TOR || k === K.NIX || !edgeSolid(e)) continue;
-    const w = (k === K.HAIN ? HWT : k === K.AUSSEN || k === K.ENDE ? 1.1 : WT) + r;
+    const w = (k === K.HAIN ? HWT : k === K.AUSSEN || k === K.ENDE ? 1.25 : WT) + r;
     if (d === 0) p.z = Math.max(p.z, z0 + w); else if (d === 2) p.z = Math.min(p.z, z1 - w);
     else if (d === 3) p.x = Math.max(p.x, x0 + w); else p.x = Math.min(p.x, x1 - w);
   }
   for (let i = 0; i < 4; i++) {
     const vx = cx + (i & 1), vz = cz + (i >> 1), k = GEO.pillar[vz * (N + 1) + vx];
-    if (k) pushBox(p, r, lineC(vx), lineC(vz), k === 2 ? 1.9 : 0.95, k === 2 ? 1.9 : 0.95);
+    if (k) pushBox(p, r, lineC(vx), lineC(vz), PH[k], PH[k]);
   }
   // Torflügel
   if (gateOpen < 0.999) for (let d = 0; d < 4; d++) {
@@ -570,6 +583,7 @@ function collide(p, r, ghost) {
     for (const sd of [-1, 1]) { const off = sd * (gap + half); if (DX[d] === 0) pushBox(p, r, gx + off, gz, half, GSLAB); else pushBox(p, r, gx, gz + off, GSLAB, half); }
   }
   if (ghost) return;
+  { const s = sectorOf(cx, cz); if (s >= 0) { const q = GEO.poi[s]; pushRound(p, r, cellC(q[0]), cellC(q[1]), 1.05); if (exitOpen < .25) pushRound(p, r, GEO.con[0], GEO.con[1], .6); } }
   if (inHain(p.x, p.z)) {
     for (const c of COL) { if (c.on && !c.on()) continue; const dx = p.x - c.x, dz = p.z - c.z, m = c.r + r, q = dx * dx + dz * dz; if (q < m * m && q > 1e-6) { const l = Math.sqrt(q); p.x = c.x + dx / l * m; p.z = c.z + dz / l * m; } }
     for (const b of COLB) { if (b.on && !b.on()) continue; pushBox(p, r, b.x, b.z, b.hx, b.hz); }
@@ -583,11 +597,15 @@ function pointSolid(x, z, pad) {
     if (q > 2.2) continue;
     const e = edgeAt(cx, cz, d), k = EK[e];
     if (!edgeSolid(e)) continue;
-    if (q < (k === K.HAIN ? HWT : k === K.TOR ? GSLAB : k === K.AUSSEN ? 1.1 : WT) + pad) return true;
+    if (q < (k === K.HAIN ? HWT : k === K.TOR ? GSLAB : k === K.AUSSEN || k === K.ENDE ? 1.25 : WT) + pad) return true;
+  }
+  if (gateOpen < .999 && gateOpen >= .12) for (let d = 0; d < 4; d++) {          // halb geschlossene Torflügel
+    const u = DX[d] ? x - DX[d] * HR : z - DZ[d] * HR, v = DX[d] ? z : x;
+    if (Math.abs(u) < GSLAB + .2 + pad && Math.abs(v) < GATEW + 1 && Math.abs(v) > GATEW * gateOpen - pad) return true;
   }
   for (let i = 0; i < 4; i++) {
     const vx = cx + (i & 1), vz = cz + (i >> 1), k = GEO.pillar[vz * (N + 1) + vx]; if (!k) continue;
-    const h = (k === 2 ? 1.9 : 0.95) + pad; if (Math.abs(x - lineC(vx)) < h && Math.abs(z - lineC(vz)) < h) return true;
+    const h = PH[k] + pad; if (Math.abs(x - lineC(vx)) < h && Math.abs(z - lineC(vz)) < h) return true;
   }
   return false;
 }
@@ -934,12 +952,12 @@ function setQuality(q) {
   Q.cur = Math.min(Q.dpr, devicePixelRatio || 1); renderer.setPixelRatio(Q.cur); if (typeof grassMeshes !== 'undefined') for (const g of grassMeshes) g.count = Math.floor(g.userData.n * Q.grass);
   resize();
 }
-let PORTRAIT = false;
+let PORTRAIT = false, VH = innerHeight;
 function resize() {
-  const w = innerWidth, h = innerHeight; PORTRAIT = h > w; renderer.setSize(w, h, false);
+  const w = innerWidth, h = VH = window.vollHoehe(); PORTRAIT = h > w; renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = PORTRAIT ? 70 : 56; camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', resize); for (const k of ['orientationchange', 'pageshow', 'focus']) addEventListener(k, () => { resize(); setTimeout(resize, 350); setTimeout(resize, 1200); });
 // Auflösung passt sich der Bildrate an
 const FPS = { acc: 0, n: 0, good: 0 };
 function adaptQuality(dt) {
@@ -1011,7 +1029,7 @@ function natInst(name, n, shadow = true, parent = scene) {
 }
 
 // ---------- Mauer-Geometrie: Profil entlang der Länge gezogen ----------
-function wallGeo(prof, L, capZ) {
+function wallGeo(prof, L, unten) {               // unten = auch Unterseite schließen (Stürze)
   const P = [], Nn = [], Uv = [], C = [];
   const quad = (a, b, c, d, n, ua, ub, uc, ud, ca, cb) => { for (const [p, u, k] of [[a, ua, ca], [b, ub, ca], [c, uc, cb], [a, ua, ca], [c, uc, cb], [d, ud, cb]]) { P.push(...p); Nn.push(...n); Uv.push(...u); C.push(k, k, k); } };
   const h = L / 2, top = prof[prof.length - 1];
@@ -1021,10 +1039,11 @@ function wallGeo(prof, L, capZ) {
     for (const s of [1, -1]) {
       const A = [-h * s, y0, t0 * s], B = [h * s, y0, t0 * s], Cc = [h * s, y1, t1 * s], D = [-h * s, y1, t1 * s], o = s > 0 ? 0 : .37;
       quad(A, B, Cc, D, [0, ny, nz * s], [A[0] / 6 + o, (y0 + t0) / 6], [B[0] / 6 + o, (y0 + t0) / 6], [Cc[0] / 6 + o, (y1 + t1) / 6], [D[0] / 6 + o, (y1 + t1) / 6], k0, k1);
-      if (capZ) { const x = h * s; quad([x, y0, t0 * s], [x, y0, -t0 * s], [x, y1, -t1 * s], [x, y1, t1 * s], [s, 0, 0], [t0 / 6, y0 / 6], [-t0 / 6, y0 / 6], [-t1 / 6, y1 / 6], [t1 / 6, y1 / 6], k0, k1); }
+      { const x = h * s; quad([x, y0, t0 * s], [x, y0, -t0 * s], [x, y1, -t1 * s], [x, y1, t1 * s], [s, 0, 0], [t0 / 6, y0 / 6], [-t0 / 6, y0 / 6], [-t1 / 6, y1 / 6], [t1 / 6, y1 / 6], k0, k1); }
     }
   }
   const [t, y] = top; quad([-h, y, t], [h, y, t], [h, y, -t], [-h, y, -t], [0, 1, 0], [-h / 6, 0], [h / 6, 0], [h / 6, t / 3], [-h / 6, t / 3], 1, 1);
+  if (unten) { const [b, yb] = prof[0]; quad([-h, yb, -b], [h, yb, -b], [h, yb, b], [-h, yb, b], [0, -1, 0], [-h / 6, 0], [h / 6, 0], [h / 6, b / 3], [-h / 6, b / 3], .7, .7); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); return g;
 }
 function pillarGeo(prof) {
@@ -1132,13 +1151,13 @@ function buildWalls() {
     const [a, b] = edgeCells(e), c = inGrid(...a) ? a : b; chunks[chunkOf(c[0], c[1])].edges.push(e);
   }
   const panel = wallGeo(PROF_W, 4.3), pil = pillarGeo(PROF_P);
-  for (let vz = 0; vz <= N; vz++) for (let vx = 0; vx <= N; vx++) if (GEO.pillar[vz * (N + 1) + vx] === 1) chunks[chunkOf(Math.min(vx, N - 1), Math.min(vz, N - 1))].pil.push([vx, vz]);
+  for (let vz = 0; vz <= N; vz++) for (let vx = 0; vx <= N; vx++) if (GEO.pillar[vz * (N + 1) + vx] & 1) chunks[chunkOf(Math.min(vx, N - 1), Math.min(vz, N - 1))].pil.push([vx, vz]);
   for (const ch of chunks) {
     if (!ch.edges.length) { ch.empty = true; continue; }
     const n = ch.edges.length, im = new THREE.InstancedMesh(panel, matPanel, n), a = instAttr(im, n); im.castShadow = im.receiveShadow = true; ch.im = im;
     ch.edges.forEach((e, i) => { edgeSlot[e] = i; a.setXY(i, rnd1(e, 1), Math.round(rnd1(e, 2) * 6) / 6); });
     const pm = new THREE.InstancedMesh(pil, matPanel, ch.pil.length), pa = instAttr(pm, ch.pil.length); pm.castShadow = pm.receiveShadow = true; ch.pm = pm;
-    ch.pil.forEach(([vx, vz], i) => { const r = rnd1(vx, vz, 7); pm.setMatrixAt(i, M4(lineC(vx), -r * .8, lineC(vz), Math.floor(r * 4) * PI / 2)); pa.setXY(i, r * 3, Math.round(rnd1(vx, vz, 8) * 6) / 6); });
+    ch.pil.forEach(([vx, vz], i) => { const r = rnd1(vx, vz, 7); const aus = GEO.pillar[vz * (N + 1) + vx] === 3; M4(lineC(vx), aus ? -r * .3 : -r * .8, lineC(vz), Math.floor(r * 4) * PI / 2); if (aus) _m.scale(_s.set(1.36, 1.22, 1.36)); pm.setMatrixAt(i, _m); pa.setXY(i, r * 3, Math.round(rnd1(vx, vz, 8) * 6) / 6); });
     // Efeu
     for (const e of ch.edges) for (const sd of [1, -1]) { const r = rnd1(e, sd, 21); if (r > .62) continue; const cnt = r < .2 ? 2 : 1; for (let q = 0; q < cnt; q++) ch.ivy.push({ e, sd, q, off: (rnd1(e, sd, q, 22) - .5) * 1.5, w: 3.1 + rnd1(e, sd, q, 23) * 1.6, h: (q ? 11.5 : 5 + rnd1(e, sd, q, 24) * 8), v: rnd1(e, sd, q, 25) < .5 ? 0 : .5, top: 13.05 - (q ? 1 : 0) }); }
     const iv = new THREE.InstancedMesh(ivyGeo, matIvy, ch.ivy.length), ia = instAttr(iv, ch.ivy.length); iv.receiveShadow = true; ch.iv = iv; ch.ivy.forEach((o, i) => ia.setXY(i, o.v, 0)); ch.byE = new Map(); ch.ivy.forEach((o, i) => { (ch.byE.get(o.e) || ch.byE.set(o.e, []).get(o.e)).push(i); });
@@ -1150,13 +1169,13 @@ function buildWalls() {
   hainE.forEach((e, i) => { const p = edgePos(e); hm.setMatrixAt(i, M4(p.x, -rnd1(e) * .5, p.z, p.v ? PI / 2 : 0)); ha.setXY(i, rnd1(e, 1), Math.round(rnd1(e, 2) * 6) / 6); }); bound(hm, 0, 8, 0, 58); worldG.add(hm);
   const hp = []; for (let vz = 13; vz <= 26; vz++) for (let vx = 13; vx <= 26; vx++) if (GEO.pillar[vz * (N + 1) + vx] === 2) hp.push([vx, vz]);
   const hpm = new THREE.InstancedMesh(pillarGeo(PROF_HP), matPanel, hp.length), hpa = instAttr(hpm, hp.length); hpm.castShadow = hpm.receiveShadow = true;
-  hp.forEach(([vx, vz], i) => { const g = (vx === 18 || vx === 21 || vz === 18 || vz === 21); hpm.setMatrixAt(i, M4(lineC(vx), g ? 1.3 : -rnd1(vx, vz) * .6, lineC(vz))); hpa.setXY(i, rnd1(vx, vz, 2), 0); }); bound(hpm, 0, 8, 0, 60); worldG.add(hpm);
+  hp.forEach(([vx, vz], i) => { const g = (vx === 18 || vx === 21 || vz === 18 || vz === 21); M4(lineC(vx), g ? 0 : -rnd1(vx, vz) * .6, lineC(vz)); if (g) _m.scale(_s.set(1, 1.08, 1)); hpm.setMatrixAt(i, _m); hpa.setXY(i, rnd1(vx, vz, 2), 0); }); bound(hpm, 0, 8, 0, 60); worldG.add(hpm);
   // Efeu an der Hainmauer innen und außen
   const hi = []; for (const e of hainE) { const p = edgePos(e); for (const sd of [1, -1]) for (let q = 0; q < 2; q++) if (rnd1(e, sd, q, 31) < .68) hi.push({ p, sd, off: (q - .5) * 3 + (rnd1(e, sd, q, 32) - .5) * 1.6, h: 6 + rnd1(e, sd, q, 33) * 9, w: 3.4 + rnd1(e, sd, q, 34) * 1.8, v: rnd1(e, sd, q, 35) < .5 ? 0 : .5 }); }
   const him = new THREE.InstancedMesh(ivyGeo, matIvy, hi.length), hia = instAttr(him, hi.length); him.receiveShadow = true;
   hi.forEach((o, i) => { const ry = (o.p.v ? PI / 2 : 0) + (o.sd < 0 ? PI : 0); ivyMat(o.p, ry, o.off, 16, o.w, o.h, 1.42, 0); him.setMatrixAt(i, _m); hia.setXY(i, o.v, 0); }); bound(him, 0, 8, 0, 60); worldG.add(him);
   // Durchgänge zwischen den Sektoren mit Sturz und Zeichen
-  const lg = wallGeo([[.9, 6.3], [.98, 6.35], [.98, 7.7], [.76, 7.9], [.72, 8.7], [.94, 8.95], [.94, 9.6], [.68, 9.8], [.64, 12.3], [.84, 12.5], [.8, 13]], 4.3), lm = new THREE.InstancedMesh(lg, matPanel, GEO.pass.length), la = instAttr(lm, GEO.pass.length); lm.castShadow = lm.receiveShadow = true;
+  const lg = wallGeo([[.9, 6.3], [.98, 6.35], [.98, 7.7], [.76, 7.9], [.72, 8.7], [.94, 8.95], [.94, 9.6], [.68, 9.8], [.64, 12.3], [.84, 12.5], [.8, 13]], 4.3, true), lm = new THREE.InstancedMesh(lg, matPanel, GEO.pass.length), la = instAttr(lm, GEO.pass.length); lm.castShadow = lm.receiveShadow = true;
   const sy = [];
   GEO.pass.forEach((p, i) => {
     const q = edgePos(p.e); lm.setMatrixAt(i, M4(q.x, 0, q.z, q.v ? PI / 2 : 0)); la.setXY(i, i * .37, 0);
@@ -1196,7 +1215,7 @@ function buildNiches() {
   if (nicheMesh) { worldG.remove(nicheMesh.a, nicheMesh.b); nicheMesh.a.dispose(); nicheMesh.b.dispose(); }
   const n = niches.length, a = new THREE.InstancedMesh(ivyGeo, matIvy, n * 4), aa = instAttr(a, n * 4), b = new THREE.InstancedMesh(new THREE.SphereGeometry(.034, 6, 4), patch(new THREE.MeshBasicMaterial({ color: 0xe8ffc8, fog: true }), { key: 'bluete', fMap: 'if (distance(vWP, cameraPosition) < 1.6) discard;' }), n * 7); a.receiveShadow = true;
   niches.forEach((o, i) => {
-    const wx = cellC(o.cx) + DX[o.d] * (CELL / 2 - WT), wz = cellC(o.cz) + DZ[o.d] * (CELL / 2 - WT), ry = [0, -PI / 2, PI, PI / 2][o.d], s = Math.sin(ry), c = Math.cos(ry); o.ry = ry;
+    const wx = cellC(o.cx) + DX[o.d] * (CELL / 2 - o.w), wz = cellC(o.cz) + DZ[o.d] * (CELL / 2 - o.w), ry = [0, -PI / 2, PI, PI / 2][o.d], s = Math.sin(ry), c = Math.cos(ry); o.ry = ry;
     for (let k = 0; k < 4; k++) { const off = (k - 1.5) * .85, t = k === 0 || k === 3 ? .32 : .98; _m.compose(_p.set(wx + c * off + s * t, 5.2 + rnd1(i, k) * 1.8, wz - s * off + c * t), _q.setFromEuler(_e.set(-.04, ry + (k - 1.5) * -.34, 0, 'YXZ')), _s.set(1.75, 5.15 + rnd1(i, k) * 1.8, 1.2)); a.setMatrixAt(i * 4 + k, _m); aa.setXY(i * 4 + k, k % 2 ? 0 : .5, 0); }
     for (let k = 0; k < 7; k++) { const off = (rnd1(i, k, 3) - .5) * 2.8, t = 1.28 + rnd1(i, k, 5) * .2; b.setMatrixAt(i * 7 + k, M4(wx + c * off + s * t, .7 + rnd1(i, k, 4) * 2.7, wz - s * off + c * t, 0, .6 + rnd1(i, k, 6) * .8)); }
   });
@@ -1216,9 +1235,9 @@ function buildClutter() {
   matGrass ||= lamb({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }, { key: 'gras', blatt: 1, vBegin: 'float gh = position.y * uWind; vec3 go = instanceMatrix[3].xyz; float gw = sin(uTime * 1.7 + go.x * .42 + go.z * .33) * .5 + sin(uTime * 3.3 + go.x * 1.7) * .22; transformed.x += gw * gh * .34; transformed.z += gw * gh * .2;', fMap: '' });
   const gg = grassClump(3, 13, .42, .5), by = chunks.map(() => ({ g: [], f: [], p: [], r: [], m: [] }));
   for (let vz = 0; vz <= N; vz++) for (let vx = 0; vx <= N; vx++) {
-    if (GEO.pillar[vz * (N + 1) + vx] !== 1) continue; const b = by[chunkOf(Math.min(vx, N - 1), Math.min(vz, N - 1))];
-    for (let q = 0; q < 4; q++) { const r = rnd1(vx, vz, q, 81), sx = q & 1 ? 1 : -1, sz = q & 2 ? 1 : -1, x = lineC(vx) + sx * (1.25 + rnd1(vx, vz, q, 82) * .7), z = lineC(vz) + sz * (1.25 + rnd1(vx, vz, q, 83) * .7), o = [x, z, rnd1(vx, vz, q, 84)];
-      if (Math.abs(x) > HALF - 1 || Math.abs(z) > HALF - 1) continue;
+    const aus = GEO.pillar[vz * (N + 1) + vx] === 3 ? .5 : 0; if (!(GEO.pillar[vz * (N + 1) + vx] & 1)) continue; const b = by[chunkOf(Math.min(vx, N - 1), Math.min(vz, N - 1))];
+    for (let q = 0; q < 4; q++) { const r = rnd1(vx, vz, q, 81), sx = q & 1 ? 1 : -1, sz = q & 2 ? 1 : -1, x = lineC(vx) + sx * (1.25 + aus + rnd1(vx, vz, q, 82) * .7), z = lineC(vz) + sz * (1.25 + aus + rnd1(vx, vz, q, 83) * .7), o = [x, z, rnd1(vx, vz, q, 84)];
+      if (Math.abs(x) > HALF - 1.5 || Math.abs(z) > HALF - 1.5) continue;
       if (r < .2) b.f.push(o); else if (r < .34) b.p.push(o); else if (r < .44) b.r.push(o); else if (r < .49) b.m.push(o);
       if (r > .3) for (let t = 0; t < 3; t++) b.g.push([x + (rnd1(vx, vz, q, t) - .5) * 1.5, z + (rnd1(vx, vz, q, t, 2) - .5) * 1.5, rnd1(vx, vz, q, t, 3)]); }
   }
@@ -2154,7 +2173,7 @@ function panelInvite() {
   if (NET.mode === 'solo') NET.openRoom(show); else show(true);
 }
 const HILFE = [['Tagsüber', 'stehen die vier Tore offen. Im Hain hackt ihr Holz, brecht Steine, schneidet Fasern und baut Essen an. An der Werkbank entstehen Fackeln, Speere und mehr.'], ['Im Labyrinth', 'zeichnest du automatisch mit. Kleb deine Blätter am Kartentisch ein, dann sehen sie alle. Kisten und Schrott landen im Rucksack und erst im Hain im Lager.'], ['Der Gong', 'schlägt eine Minute vor Toresschluss. Wer draußen bleibt, ist draußen.'], ['Nachts', 'verschieben sich Mauern, und die Klirrer gehen um. Sie hören dich rennen und sehen dein Licht. Im Efeu mit den hellen Blüten bist du unsichtbar, solange dich keiner hineinschlüpfen sieht. Eine brennende Fackel hält sie auf Abstand.'], ['Das Muster', 'Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Ihr findet sie auf den Stelen, vom Wachturm aus oder wenn eine alte Karte nicht mehr stimmt.'], ['Der Ausbruch', 'Legt die drei Hebel um, findet das letzte Tor in der Außenmauer, gebt das Muster ein und haltet durch, bis es offen ist.']];
-function panelHelp(back) { openPanel('help', `<h2>So geht’s</h2>${HILFE.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}<p><b>Steuerung am Handy</b> Links ziehen: laufen. Weit ziehen: sprinten. Wenig ziehen: schleichen. Rechts wischen: umsehen. Großer Knopf: handeln, gedrückt halten zum Weitermachen.</p><p><b>Am Computer</b> WASD, Umschalt sprintet, C schleicht, Maus schaut, E handelt, Linksklick oder F sticht, Q Fackel, K Kreide, M Karte.</p>`, () => { if (back) $('#sheet').querySelector('[data-x]').onclick = back; }); }
+function panelHelp(back) { openPanel('help', `<h2>So geht’s</h2>${HILFE.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}<p><b>Steuerung am Handy</b> Links ziehen: laufen. Weit ziehen: sprinten. Wenig ziehen: schleichen. Rechts wischen: umsehen. Großer Knopf: handeln, gedrückt halten zum Weitermachen.</p><p><b>Am Computer</b> WASD, Umschalt sprintet, C schleicht, Maus schaut, E handelt, Linksklick oder F sticht, Q Fackel, K Kreide, M Karte.</p><p>Version ${VERSION}</p>`, () => { if (back) $('#sheet').querySelector('[data-x]').onclick = back; }); }
 function lostPanel(code) { if (panel === 'weg') return; openPanel('weg', `<h2>Verbindung weg</h2><p>Der Raum ${code} antwortet nicht mehr. Du kannst es noch einmal versuchen oder mit deiner Kopie der Welt allein weitermachen.</p><div class="btns"><button class="btn g" id="lR">Neu verbinden</button><button class="btn" id="lA">Allein weiterspielen</button><button class="btn l" id="lQ">Zum Titel</button></div>`, (el) => { el.querySelector('[data-x]').remove(); $('#lR').onclick = () => { $('#lR').textContent = 'Verbinde …'; NET.joinRoom(code, (ok, t) => { if (ok) { panel = null; $('#panel').classList.add('hidden'); } else { $('#lR').textContent = 'Neu verbinden'; toast(t, 'bad'); } }); }; $('#lA').onclick = async () => { const w = JSON.parse(JSON.stringify(W)); NET.leave(); $('#net').textContent = ''; w.id = uid(10); w.code = raumCode(); w.name = (w.name + ' (Kopie)').slice(0, 26); for (const p of Object.values(w.players)) p.on = 0; panel = null; $('#panel').classList.add('hidden'); enterWorld(w, false); saveGame(); }; $('#lQ').onclick = () => { NET.leave(); panel = null; $('#panel').classList.add('hidden'); quitToTitle(); }; }); }
 
 let titleOn = true, SAVES = [];
@@ -2211,7 +2230,7 @@ function updateHud(dt) {
 }
 // Namen über den Köpfen
 const tags = new Map(); function updateTags() {
-  const seen = new Set(); for (const [k, r] of RT) { if (k === CFG.key) continue; const p = P_(k) || BOTS[k]; if (!p) continue; const d = dist2(r.x, r.z, ME.x, ME.z); if (d > (r.bot ? 9 : 45) || (!r.bot && d > 6 && !losClear(ME.x, ME.z, r.x, r.z))) continue; _p.set(r.vx ?? r.x, r.fl & F.UNTEN ? .8 : 2.15, r.vz ?? r.z).project(camera); if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) continue; seen.add(k); let e = tags.get(k); if (!e) { e = document.createElement('div'); e.className = 'names'; $('#nameTags').append(e); tags.set(k, e); } const h = r.bot ? '' : `<i><b style="width:${r.hp ?? (P_(k) ? P_(k).hp : 100)}%"></b></i>`, s = `<span style="color:${FARBEN[p.col]}">${esc(p.name)}</span>${r.fl & F.UNTEN ? ' braucht Hilfe!' : ''}${h}`; if (e._s !== s) { e._s = s; e.innerHTML = s; } e.style.transform = `translate(${(_p.x * .5 + .5) * innerWidth}px,${(-_p.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
+  const seen = new Set(); for (const [k, r] of RT) { if (k === CFG.key) continue; const p = P_(k) || BOTS[k]; if (!p) continue; const d = dist2(r.x, r.z, ME.x, ME.z); if (d > (r.bot ? 9 : 45) || (!r.bot && d > 6 && !losClear(ME.x, ME.z, r.x, r.z))) continue; _p.set(r.vx ?? r.x, r.fl & F.UNTEN ? .8 : 2.15, r.vz ?? r.z).project(camera); if (_p.z > 1 || Math.abs(_p.x) > 1.1 || Math.abs(_p.y) > 1.1) continue; seen.add(k); let e = tags.get(k); if (!e) { e = document.createElement('div'); e.className = 'names'; $('#nameTags').append(e); tags.set(k, e); } const h = r.bot ? '' : `<i><b style="width:${r.hp ?? (P_(k) ? P_(k).hp : 100)}%"></b></i>`, s = `<span style="color:${FARBEN[p.col]}">${esc(p.name)}</span>${r.fl & F.UNTEN ? ' braucht Hilfe!' : ''}${h}`; if (e._s !== s) { e._s = s; e.innerHTML = s; } e.style.transform = `translate(${(_p.x * .5 + .5) * innerWidth}px,${(-_p.y * .5 + .5) * VH}px) translate(-50%,-100%)`; }
   for (const [k, e] of tags) if (!seen.has(k)) { e.remove(); tags.delete(k); }
 }
 
@@ -2303,14 +2322,14 @@ function record(cx, cz) { const s = sectorOf(cx, cz); if (s < 0) return; const i
 const _hf = new Int16Array(N * N); function homeDist() { distField(cellOf(ME.x), cellOf(ME.z), _hf); let m = 999; for (const [x, z] of [[18, 12], [19, 12], [20, 12], [18, 26], [19, 26], [20, 26], [12, 18], [12, 19], [12, 20], [26, 18], [26, 19], [26, 20]]) { const d = _hf[z * N + x]; if (d >= 0 && d < m) m = d; } return m < 999 ? m * 6 + 4 : null; }
 
 // ---------- Kamera ----------
-function camCol(x, z) { if (!inHain(x, z)) return false; for (const c of COL) if (c.r > .3 && c.r < 2 && (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + .25) ** 2 && (!c.on || c.on())) return true; return false; }
+function camCol(x, z) { const s = sectorOf(cellOf(x), cellOf(z)); if (s >= 0) { const q = GEO.poi[s]; return (x - cellC(q[0])) ** 2 + (z - cellC(q[1])) ** 2 < .8; } if (!inHain(x, z)) return false; for (const c of COL) if (c.r > .3 && c.r < 2 && (x - c.x) ** 2 + (z - c.z) ** 2 < (c.r + .25) ** 2 && (!c.on || c.on())) return true; return false; }
 const cLook = new V3(), cPos = new V3();
 function stepCam(dt) {
   const ego = (ME.hidden || CFG.ego) && !ME.sleep && !(P_(CFG.key).down > 0), down = P_(CFG.key).down > 0, ph = down || ME.sleep ? .6 : ME.hidden ? 1.15 : ME.sneak ? 1.35 : 1.62; ME.ph = damp(ME.ph || 1.6, ph, 8, dt); const cc = Math.cos(cp), dx = Math.sin(cy) * cc, dy = -Math.sin(cp), dz = Math.cos(cy) * cc;
   if (ego) { const hn = ME.hidden; if (hn) { if (!ME.hin) { ME.hin = 1; cy = hn.ry; cp = .04; } const o = .55; camera.position.set(ME.x + Math.sin(hn.ry) * o, ME.ph + .12, ME.z + Math.cos(hn.ry) * o); camD = .3; } const b = Math.sin((FIG.get(CFG.key) || { ph: 0 }).ph * 1) * .03 * clamp(ME.speed / 5, 0, 1); if (!hn) camera.position.set(ME.x + Math.sin(ME.yaw) * .12, ME.ph + .1 + b, ME.z + Math.cos(ME.yaw) * .12); camD = .3; }
   else { ME.hin = 0;
     const want = ME.sleep || down ? 5 : PORTRAIT ? 5.1 : 4.6, rx = -Math.cos(cy), rz = Math.sin(cy), so = ME.hidden ? 0 : .42; let px = ME.x, pz = ME.z; if (so && !pointSolid(px + rx * so, pz + rz * so, .3)) { px += rx * so; pz += rz * so; }
-    let d = .35; for (; d < want; d += .16) if (pointSolid(px - dx * d, pz - dz * d, .42) || ME.ph - dy * d < .22 || camCol(px - dx * d, pz - dz * d)) break; d = Math.max(.35, Math.min(d - .1, want)); camD = d < camD ? damp(camD, d, 22, dt) : damp(camD, d, 4, dt); camera.position.set(px - dx * camD, Math.max(.2, ME.ph - dy * camD + .12), pz - dz * camD);
+    let d = .1; for (; d < want; d += .12) if (pointSolid(px - dx * d, pz - dz * d, .42) || ME.ph - dy * d < .22 || camCol(px - dx * d, pz - dz * d)) break; d = Math.max(.06, Math.min(d - .1, want)); camD = d < camD ? d : damp(camD, d, 4, dt); /* nie durch die Wand: sofort heran, langsam zurück */ camera.position.set(px - dx * camD, Math.max(.2, ME.ph - dy * camD + .12), pz - dz * camD);
   }
   if (shake > .001) { shake = damp(shake, 0, 1.8, dt); camera.position.x += (Math.random() - .5) * shake * .14; camera.position.y += (Math.random() - .5) * shake * .14; }
   camera.lookAt(camera.position.x + dx, camera.position.y + dy, camera.position.z + dz); if (shake > .02) camera.rotateZ((Math.random() - .5) * shake * .012);
@@ -2435,7 +2454,7 @@ let wake = null; async function lockScreen() { try { wake = await navigator.wake
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   } catch (e) { console.error(e); $('#loading span').textContent = 'Das hat nicht geklappt: ' + (e.message || e) + ' – bitte Seite neu laden.'; }
 })();
-if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, P_, fresh: () => fresh, panelMap, panelCraft, panelTor, panelPause, THREE, gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
+if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, P_, fresh: () => fresh, panelMap, panelCraft, panelTor, panelPause, THREE, mats: () => ({ matPanel, matStone }), gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
 
 </script>
 </body>
