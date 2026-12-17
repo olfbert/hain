@@ -18,9 +18,21 @@ Ihr sitzt auf einer Lichtung fest, umgeben von 13 Meter hohen Mauern. Am Tag sam
 - **Fallen:** Stachelplatten (schleichen oder sprinten), Pendelklingen (Timing), Fallgruben unter hellen, gesprungenen Platten (am Rand vorbei) und Klingeldraht, der Klirrer anlockt (kappen). Klirrer auf der Jagd laufen selbst hinein. Mit Fangeisen von der Werkbank legt ihr eigene Fallen aus.
 - **Ausbruch:** Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Wer dieses Muster kennt, die drei Hebel umgelegt und das letzte Tor gefunden hat, gibt es am Pult ein und muss 50 Sekunden durchhalten.
 
-Wer allein spielt, bekommt Mira und Tamo als Helfer im Hain.
+Wer allein spielt, bekommt Mira und Tamo als Helfer im Hain (abschaltbar).
 
 ![Nachts im Labyrinth](bilder/nacht.jpg)
+
+## Spielregeln frei einstellen
+
+Beim Anlegen einer Welt oder später unter Pause → „Spielregeln“, auch mitten im Spiel:
+
+- **Zeit:** Tag 1 bis 15 Minuten, Nacht 30 Sekunden bis 10 Minuten
+- **Klirrer:** Anzahl, Zuwachs pro Nacht, Schaden, Tempo, Gehör, Leben
+- **Fallen:** Anzahl pro Sektor und Schaden, auch ganz ohne
+- **Hain:** Baukosten von kostenlos bis dreifach, und ab welcher Nacht die Tore klemmen. Dann kommen die Klirrer in den Hain, und ihr müsst ihn verteidigen.
+- **Mitspieler:** Helfer an oder aus, höchstens zwei bis sechs Läufer
+
+Fünf Vorlagen als Startpunkt: Normal, Entspannt, Gnadenlos, Blitz (2 + 2 Minuten) und Belagerung.
 
 ## Zusammen spielen
 
