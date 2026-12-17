@@ -65,7 +65,8 @@ svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curre
 /* Stimmung über dem Bild */
 #vig{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(4,10,9,.52) 100%)}
 #hurt{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 38%,rgba(170,28,14,.75) 100%);transition:opacity .5s}
-#hide{position:fixed;left:-4%;right:-4%;top:-4%;height:calc(var(--H,100vh)*1.08);pointer-events:none;opacity:0;transition:opacity .5s;background-size:100% 100%}
+#hide{position:fixed;left:-4%;right:-4%;top:-4%;height:calc(var(--H,100vh)*1.08);pointer-events:none;opacity:0;transition:opacity .5s,transform .7s;background-size:100% 100%}
+#hide.luft{transform:scale(1.07)}
 #fade{position:fixed;left:0;right:0;top:0;height:var(--H,100vh);pointer-events:none;background:#050a09;opacity:0;transition:opacity .9s;display:grid;place-items:center;text-align:center;z-index:40;padding:30px}
 #fade.on{opacity:1}
 #fade div{font-size:24px;max-width:22em}
@@ -87,6 +88,11 @@ svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:curre
 .vt.low{animation:puls 1s infinite}
 #mini{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 10px);width:104px;height:104px;pointer-events:auto;transform:rotate(1.4deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
 #mini canvas{width:100%;height:100%;display:block}
+#mini>svg{display:none}
+#mini.zu{width:44px;height:44px;transform:none;filter:none;background:rgba(10,20,17,.5);border-radius:50%;display:grid;place-items:center;font-size:24px}
+#mini.zu canvas{display:none}
+#mini.zu>svg{display:block}
+#mini.zu~#btnMenu{top:calc(var(--st) + 64px)}
 #btnMenu{position:absolute;top:calc(var(--st) + 120px);right:calc(var(--sr) + 10px);width:44px;height:44px;pointer-events:auto;font-size:24px;display:grid;place-items:center;background:rgba(10,20,17,.5);border-radius:50%}
 #goal{position:absolute;left:calc(var(--sl) + 12px);top:calc(var(--st) + 84px);max-width:min(52vw,270px);font-size:16px;line-height:1.2;padding-left:10px;border-left:2px solid var(--glut)}
 #goal small{display:block;font-size:14px;font-weight:400;opacity:.9}
@@ -239,7 +245,7 @@ input[type=range]{width:100%;accent-color:#2b2118;height:32px}
     <svg viewBox="0 0 158 62"><path d="M14 56 A65 50 0 0 1 144 56" fill="none" stroke="rgba(241,234,219,.35)" stroke-width="2"/><path id="dialArc" d="M14 56 A65 50 0 0 1 144 56" fill="none" stroke="#f1eadb" stroke-width="3" pathLength="100" stroke-dasharray="0 100"/><g id="dialSun"><circle r="9" fill="#f2a33c"/><path id="dialMoon" d="M3.5 -8 A9 9 0 1 0 3.5 8 A7 7 0 1 1 3.5 -8" fill="#cfe0ff" display="none"/></g></svg>
     <div id="dialTxt"></div>
   </div>
-  <button id="mini" aria-label="Karte öffnen"><canvas width="208" height="208"></canvas></button>
+  <button id="mini" aria-label="Karte öffnen"><canvas width="208" height="208"></canvas><svg class="i"><use href="#i-karte"/></svg></button>
   <button id="btnMenu" aria-label="Pause"><svg class="i"><use href="#i-pause"/></svg></button>
   <div id="net"></div>
   <div id="goal"></div>
@@ -286,6 +292,8 @@ input[type=range]{width:100%;accent-color:#2b2118;height:32px}
 <symbol id="i-efeu" viewBox="0 0 24 24"><path d="M12 22c-.5-3-1-5-2-6.500-3 1.500-6 .5-8-1.500 1.500-.5 2-1.500 2-3C3 10 2.500 8.500 3 7c2 .5 3.500 0 4.500-1C8 4 9.500 2.500 12 2c2.500.5 4 2 4.500 4 1 1 2.500 1.500 4.500 1 .5 1.500 0 3-1 4 0 1.500.5 2.500 2 3-2 2-5 3-8 1.500-1 1.500-1.500 3.500-2 6.500z"/></symbol>
 <symbol id="i-verband" viewBox="0 0 24 24"><path d="M4 5h16v14H4zm6.500 2.500v3h-3v3h3v3h3v-3h3v-3h-3v-3z" fill-rule="evenodd"/></symbol>
 <symbol id="i-dose" viewBox="0 0 24 24"><path d="M6 5c0-3 12-3 12 0v14c0 3-12 3-12 0zm2 1c2 1.200 6 1.200 8 0-2-1.200-6-1.200-8 0zM1 8l3 1.500M1 15l3-1M23 8l-3 1.500M23 15l-3-1" stroke="currentColor" stroke-width="1.600"/></symbol>
+<symbol id="i-loch" viewBox="0 0 24 24"><path d="M3 8.500 20.500 4l.8 2.800L4 11.300zM2 15c0-2.500 4.500-4 10-4s10 1.500 10 4-4.500 5-10 5-10-2.500-10-5zm3.500-.2c0 1.400 2.800 2.700 6.500 2.700s6.500-1.300 6.500-2.700-2.800-1.800-6.500-1.800-6.500.4-6.500 1.800z" fill-rule="evenodd"/></symbol>
+<symbol id="i-luft" viewBox="0 0 24 24"><path d="M2 8h11a2.200 2.200 0 1 0-2.200-2.600H8.500A4.600 4.600 0 1 1 13 10.400H2zM2 12h16a3.600 3.600 0 1 1-3.500 4.400h2.300A1.300 1.300 0 1 0 18 14.400H2zM2 16.500h8a2.900 2.900 0 1 1-2.800 3.500h2.300a.6.6 0 1 0 .5-1.100H2z"/></symbol>
 <symbol id="i-turm" viewBox="0 0 24 24"><path d="M12 1l7 5H5zM6 7h12v4H6zM8 12h2l-1.500 11h-2.500zM14 12h2l2 11h-2.500zM9.500 15h5v1.600h-5zM9 19h6v1.600H9z"/></symbol>
 <symbol id="i-rohr" viewBox="0 0 24 24"><path d="M2 12.500 13 5l3 4.600L5 17zM14.500 4l4-2.500 4 6-4 2.600zM9.500 15.500l2-1.300L16 22h-2.500l-3-4.500L8 23H5.500z"/></symbol>
 <symbol id="i-fang" viewBox="0 0 24 24"><path d="M12 3c5.500 0 10 4.500 10 10v2h-3.200v-2.300l-2 2-1.200-3.200-2 2.600L12 11l-1.600 3.100-2-2.600-1.200 3.200-2-2V15H2v-2C2 7.500 6.500 3 12 3zM1 17h22v3.500H1z"/></symbol>
@@ -311,7 +319,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const VERSION = '1.4', NETV = 4;
+const VERSION = '1.5', NETV = 5;
 const $ = (s) => document.querySelector(s);
 const PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -348,7 +356,7 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('hain.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('hain.' + k, JSON.stringify(v)); } catch (e) { } },
 };
-const CFG = Object.assign({ name: '', col: Math.floor(Math.random() * 8), look: Math.floor(Math.random() * 6), q: 'auto', vol: 0.8, sens: 1, ego: false, dreh: false, geheim: uid(16) }, LS.get('cfg', {}));
+const CFG = Object.assign({ name: '', col: Math.floor(Math.random() * 8), look: Math.floor(Math.random() * 6), q: 'auto', vol: 0.8, sens: 1, ego: false, dreh: false, miniAus: false, geheim: uid(16) }, LS.get('cfg', {}));
 const pidOf = (s) => 'p' + hash(...[...String(s)].map((c) => c.charCodeAt(0))).toString(36) + hash(...[...String(s)].map((c) => c.charCodeAt(0) * 7 + 3)).toString(36);   // öffentliche Kennung aus dem geheimen Geräteschlüssel
 CFG.key = pidOf(CFG.geheim);
 const saveCfg = () => LS.set('cfg', CFG);
@@ -806,6 +814,14 @@ function hideFrame() {
   return c.toDataURL();
 }
 
+function lochFrame() {                           // Blick aus dem Erdloch: oben die Bretter, unten Erde, dazwischen ein Spalt
+  const c = mkCanvas(640), x = c.getContext('2d'), R = rng(91); let g = x.createLinearGradient(0, 0, 0, 640); for (const [p, a] of [[0, 1], [.2, .97], [.3, .5], [.36, 0], [.68, 0], [.75, .5], [.84, .97], [1, 1]]) g.addColorStop(p, `rgba(9,6,4,${a})`); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
+  g = x.createLinearGradient(0, 0, 640, 0); for (const [p, a] of [[0, .9], [.14, .1], [.86, .1], [1, .9]]) g.addColorStop(p, `rgba(9,6,4,${a})`); x.fillStyle = g; x.fillRect(0, 0, 640, 640);
+  for (let i = 0; i < 9; i++) { const px = i * 73 - 8, h = 176 + R() * 22, b = 26 + R() * 16; x.fillStyle = `rgb(${b * 1.35 | 0},${b | 0},${b * .62 | 0})`; x.fillRect(px, 0, 69, h); x.fillStyle = 'rgba(255,220,160,.07)'; x.fillRect(px, h - 5, 69, 5); x.strokeStyle = 'rgba(0,0,0,.35)'; for (let k = 0; k < 4; k++) { x.beginPath(); const q = px + 8 + R() * 54; x.moveTo(q, 0); x.lineTo(q + (R() - .5) * 8, h - 4); x.stroke(); } }
+  x.fillStyle = '#17100a'; x.beginPath(); x.moveTo(0, 640); for (let i = 0; i <= 32; i++) x.lineTo(i * 20, 498 + Math.sin(i * .9) * 9 + R() * 16); x.lineTo(640, 640); x.fill(); for (let i = 0; i < 90; i++) { const px = R() * 640, h = 20 + R() * 46; x.strokeStyle = `rgba(${26 + R() * 18 | 0},${44 + R() * 26 | 0},${18},.95)`; x.lineWidth = 2 + R() * 3; x.beginPath(); x.moveTo(px, 528); x.quadraticCurveTo(px + (R() - .5) * 12, 528 - h * .6, px + (R() - .5) * 34, 528 - h); x.stroke(); }
+  return c.toDataURL();
+}
+
 // ---------- Die acht Zeichen ----------
 function drawSym(x, n, cx, cy, r, col, lw) {
   x.save(); x.translate(cx, cy); x.scale(r, r); x.strokeStyle = col; x.fillStyle = col; x.lineWidth = lw || .17; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
@@ -1134,7 +1150,7 @@ function buildWorld(seed) {
 }
 function disposeWorld() {
   worldG.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
-  worldG.clear(); chunks = []; edgeSlot = new Int32Array(NE).fill(-1); ivySlots = []; symSlots = []; gateMeshes = []; grassMeshes = []; COL.length = 0; COLB.length = 0; cullList = []; nicheMesh = null; fallG = null; FALLEN = []; eisenVis.clear(); zuEisen.length = 0;
+  worldG.clear(); chunks = []; edgeSlot = new Int32Array(NE).fill(-1); ivySlots = []; symSlots = []; gateMeshes = []; grassMeshes = []; COL.length = 0; COLB.length = 0; cullList = []; nicheMesh = null; fallG = null; FALLEN = []; eisenVis.clear(); verstVis.clear(); zuEisen.length = 0;
 }
 
 // ---------- Boden ----------
@@ -1749,6 +1765,100 @@ const turmBlick = () => ME && ME.turm ? smooth(5, 16, ME.y || 0) : 0;      // 0 
 function ruetteln(q) { const r = q.r0, t = U.time.value; if (t - (r.rutT || -99) < 4) return; if (t - (r.rutT || -99) > 20) r.rut = 0; r.rutT = t; r.rut = (r.rut || 0) + 1; if (r.rut >= 4) { r.rut = 0; fx('absturz', {}, q.p.key); r.fl &= ~F.TURM; hurt(q.p.key, 20, { x: turmDef().x, z: turmDef().z, fx: 'biss' }); say('Die Klirrer haben dich vom Turm geschüttelt!', 'bad', q.p.key); } else { fx('ruettel', { n: r.rut }, q.p.key); fx('biss', { x: turmDef().x, z: turmDef().z }); } }
 
 // =====================================================================
+//  4e  VERSTECKE – im Hain selbst gebaut: Laubversteck und Erdloch
+// =====================================================================
+const VERSTECKE = [
+  { id: 'laub', n: 'Laubversteck', ic: 'efeu', r: 1.2, h: 1.05, platz: 1, c: { holz: 4, faser: 6 }, d: 'Für einen Läufer. Schnüffelt ein Klirrer daran, musst du die Luft anhalten.' },
+  { id: 'loch', n: 'Erdloch', ic: 'loch', r: 1.45, h: .84, platz: 2, c: { holz: 8, stein: 8 }, d: 'Für zwei Läufer. Unter dem Deckel findet euch keiner, der euch nicht hineinsteigen sah.' },
+];
+const VMAX = 12, verstVis = new Map(), verstDef = (k) => VERSTECKE.find((v) => v.id === k);
+const verstBei = (x, z, m = 1.1) => (W.verst || []).find((v) => dist2(v.x, v.z, x, z) < m);
+const verstVoll = (v) => [...RT].filter(([k, r]) => k !== CFG.key && r.fl & F.VERSTECKT && dist2(r.x, r.z, v.x, v.z) < 1.2).length >= verstDef(v.k).platz;
+// Passt es hier hin? Leerer Text = ja, sonst der Grund
+function verstPlatz(k, x, z) {
+  const R = verstDef(k).r, zu = 'Hier ist kein Platz.'; if ((W.verst || []).length >= VMAX) return 'Zwölf Verstecke sind genug. Bau erst eins ab.';
+  if (Math.max(Math.abs(x), Math.abs(z)) > HR - 2.2 - R) return 'Zu nah an der Mauer.'; for (let d = 0; d < 4; d++) if (dist2(x, z, DX[d] * HR, DZ[d] * HR) < 11) return 'Das Tor muss frei bleiben.';
+  if (dist2(x, z, ORTE.feuer.x, ORTE.feuer.z) < 4.3 + R) return 'Zu nah am Feuer.'; for (const v of W.verst || []) if (dist2(x, z, v.x, v.z) < R + verstDef(v.k).r + .5) return 'Zu nah am nächsten Versteck.';
+  for (const c of COL) if (!c.vid && dist2(x, z, c.x, c.z) < c.r + R + .25) return zu; for (const n of NODES) if (dist2(x, z, n.x, n.z) < R + .7) return zu; for (const b of BAUTEN) if (dist2(x, z, b.x, b.z) < b.r + R + .5) return zu;
+  for (const b of BEETE) if (Math.abs(x - b.x) < 2 + R && Math.abs(z - b.z) < 1.2 + R) return zu; for (const b of BETTEN) if (dist2(x, z, b[0], b[1]) < 1.6 + R) return zu; for (const l of hainLights) if (dist2(x, z, l.x, l.z) < .6 + R) return zu; return '';
+}
+// ---------- Aussehen ----------
+const vGeo = {}, bluetenGeo = new THREE.SphereGeometry(.04, 6, 4), bluetenMat = new THREE.MeshBasicMaterial({ color: 0xe8ffc8 });
+function verstModell(k) {
+  const g = new THREE.Group(), R = rng(k === 'laub' ? 31 : 57), nat = (nm, x, y, z, r, sx, sy = sx) => { for (const q of NAT[nm]) { const m = new THREE.Mesh(q.geo, q.mat); m.position.set(x, y, z); m.rotation.y = r; m.scale.set(sx, sy, sx); m.castShadow = m.receiveShadow = true; g.add(m); } }, bl = (x, y, z) => { const m = new THREE.Mesh(bluetenGeo, bluetenMat); m.position.set(x, y, z); g.add(m); };
+  if (!vGeo[k]) {
+    const t = new Teile();
+    if (k === 'laub') {                            // Gestell aus Ästen, vorn offen (+z), darüber Büsche
+      for (let i = 0; i < 9; i++) { const a = .75 + i / 8 * (TAU - 1.5), r = 1.18; t.balken(Math.sin(a) * r, 0, Math.cos(a) * r, Math.sin(a) * .12 + (R() - .5) * .2, 1.75 + R() * .3, Math.cos(a) * .12 - .1, .055, i % 2 ? woodM : woodD); }
+      t.balken(-.75, 0, .95, .12, 1.9, 0, .07, woodM).balken(.75, 0, .95, -.12, 1.9, 0, .07, woodM).box(1.5, .06, 1.3, stroh, 0, .04, .1, 0, .2);
+    } else {                                       // Erdwall um ein dunkles Loch, schräger Deckel aus Brettern
+      for (let i = 0; i < 13; i++) { const a = i / 13 * TAU; t.add(new THREE.IcosahedronGeometry(.46 + R() * .12, 1).scale(1.15, .62, 1), i % 3 ? '#5d4731' : '#6b5338', Math.sin(a) * 1.22, .04, Math.cos(a) * 1.22, 0, a); }
+      t.cyl(1.05, 1.05, .04, '#0b0806', 0, .05, 0); for (let i = 0; i < 6; i++) t.box(.36, .09, 2.15, i % 2 ? '#7d6040' : woodM, -.95 + i * .38, .56 + (i % 2) * .02, -.1, -.13, (R() - .5) * .04); t.box(2.25, .09, .18, woodD, 0, .7, .62, -.13).box(2.25, .09, .18, woodD, 0, .5, -.8, -.13);
+      for (const x of [-.95, .95]) t.balken(x, 0, .85, x, .68, .85, .07, woodD); for (const [x, z, s] of [[-1.5, .5, .2], [1.45, -.5, .24], [.4, -1.5, .18], [-.7, -1.4, .22]]) t.add(new THREE.IcosahedronGeometry(s, 0), fels, x, .1, z, R() * 3, R() * 3);
+    } vGeo[k] = t.geo();
+  }
+  const m = new THREE.Mesh(vGeo[k], matProp); m.castShadow = m.receiveShadow = true; g.add(m);
+  if (k === 'laub') {                              // Efeu hängt ringsum über das Gestell, dieselben Blüten wie an den Nischen im Labyrinth
+    const L = []; for (let i = 0; i < 9; i++) { const a = .62 + i / 8 * (TAU - 1.24); L.push([a, .1, 2.02, -.6, 1.3, 2.4]); } for (let i = 0; i < 6; i++) { const a = .9 + i / 5 * (TAU - 1.8); L.push([a, .2, 2.12, -.42, 1.15, 1.35]); } L.push([0, .12, 2.1, -.5, 1.1, .75]);
+    const iv = new THREE.InstancedMesh(vGeo.efeu || ivyGeo, matIvy, L.length); if (!vGeo.efeu) { const q = instAttr(iv, L.length); L.forEach((l, i) => q.setXY(i, i % 2 ? 0 : .5, 0)); vGeo.efeu = iv.geometry; }
+    L.forEach(([a, d, y, tilt, w, h], i) => iv.setMatrixAt(i, _m.compose(_p.set(Math.sin(a) * d, y, Math.cos(a) * d - .08), _q.setFromEuler(_e.set(tilt, a, 0, 'YXZ')), _s.set(w, h, .8)))); iv.castShadow = iv.receiveShadow = true; iv.frustumCulled = false; g.add(iv);
+    nat('Fern_1', -1.15, 0, .35, .4, .6); nat('Fern_1', 1.15, 0, .2, 2.1, .55); nat('Fern_1', .2, 0, -1.25, 4, .6); for (const [w, y] of [[.75, 1], [-.7, .8], [.55, 1.55], [-.5, 1.45], [1.2, .6], [-1.25, 1.1], [1.9, 1.3], [-2, .7], [2.7, 1], [-2.9, 1.5], [.1, 1.75]]) { const q = .34 + (2.02 - y) * .68; bl(Math.sin(w) * q, y, Math.cos(w) * q - .08); }
+  }
+  else { nat('Fern_1', -1.25, .1, -.6, 1, .55); nat('Fern_1', 1.2, .1, .1, 3, .5); nat('Plant_1', .5, .5, -.75, 2, .42); nat('Fern_1', -.3, .48, -.95, 4.2, .45); for (const [x, y, z] of [[-1.05, .72, .72], [1.05, .74, .7], [-.4, .78, .76], [.5, .76, .74], [-1.4, .45, -.2], [1.45, .45, .3]]) bl(x, y, z); }
+  return g;
+}
+function syncVerst() {
+  const keep = new Set(); for (const v of W.verst || []) { keep.add(v.id); if (verstVis.has(v.id)) continue; const g = verstModell(v.k); g.position.set(v.x, 0, v.z); g.rotation.y = v.r; worldG.add(g); verstVis.set(v.id, g); if (v.k === 'laub') COL.push({ x: v.x, z: v.z, r: .85, vid: v.id }); }
+  for (const [id, g] of verstVis) if (!keep.has(id)) verstWeg(id, g);
+}
+function verstWeg(id, g) { worldG.remove(g); verstVis.delete(id); for (let i = COL.length - 1; i >= 0; i--) if (COL[i].vid === id) COL.splice(i, 1); }
+const verstLeeren = () => { for (const [id, g] of verstVis) verstWeg(id, g); };
+// ---------- Aufstellen: Vorschau vor der eigenen Figur ----------
+let geist = null; const geistMat = new THREE.MeshBasicMaterial({ color: 0x9be28a, transparent: true, opacity: .5, depthWrite: false });
+function planStart(k) { ME.plan = { k }; toast('Schau dorthin, wo es stehen soll. Dann den großen Knopf halten.'); }
+function stepPlan() {
+  const P = ME && ME.plan; if (P && (!inHain(ME.x, ME.z) || P_(CFG.key).down > 0 || ME.turm)) ME.plan = null; const p = ME && ME.plan; if (geist && (!p || geist.k !== p.k)) { scene.remove(geist.g); geist = null; } if (!p) return;
+  const d = verstDef(p.k).r + 1.45; p.x = ME.x + Math.sin(cy) * d; p.z = ME.z + Math.cos(cy) * d; p.r = cy + PI; p.zu = verstPlatz(p.k, p.x, p.z);
+  if (!geist) { geist = { k: p.k, g: verstModell(p.k) }; geist.g.traverse((o) => { if (o.isMesh) { o.material = geistMat; o.castShadow = o.receiveShadow = false; } }); scene.add(geist.g); } geist.g.position.set(p.x, .02, p.z); geist.g.rotation.y = p.r; geistMat.color.setHex(p.zu ? 0xe0563c : 0x9be28a); geistMat.opacity = .42 + Math.sin(U.time.value * 4) * .1;
+}
+const kostenKurz = (c) => Object.keys(c).map((k) => `${ico(k)} ${W.store[k] || 0}/${c[k]}`).join(' ') || 'kostenlos';
+function planAct() {
+  const p = ME.plan, d = verstDef(p.k); if (p.zu || p.x == null) return { id: 'planx', l: p.zu || '', ic: 'x', tap: () => { if (p.zu) toast(p.zu, 'bad'); } };
+  return { id: 'plan', l: `${d.n} bauen<br><small>${kostenKurz(bauC(d))}</small>`, ic: 'bau', dur: 1.5, a: 7, face: p, go: () => { act({ k: 'verst', v: p.k, x: p.x, z: p.z, r: p.r }); if (canPay(bauC(d))) ME.plan = null; } };
+}
+// ---------- Hinein, Luft anhalten, hinaus ----------
+function verstRein(v) {
+  if (verstVoll(v)) return toast(verstDef(v.k).platz > 1 ? 'Da unten ist kein Platz mehr.' : 'Hier passt nur einer hinein.', 'bad'); if (P_(CFG.key).lit) act({ k: 'torch' });
+  ME.hidden = { v, x: v.x, z: v.z, ry: v.r, h: verstDef(v.k).h }; ME.sneak = 0; ME.plan = null; SND.play(v.k === 'loch' ? 'bau' : 'rupf', v.x, v.z); if (v.k === 'laub' && belagert() && O().spuer && LS.get('lufttipp', 0) < 2) { LS.set('lufttipp', LS.get('lufttipp', 0) + 1); toast('Kommt ein Klirrer ganz nah, halte den großen Knopf: Luft anhalten.'); }
+}
+const imLaub = () => ME.hidden && ME.hidden.v && ME.hidden.v.k === 'laub';
+const luftNah = () => imLaub() && MON.some((m) => m.st !== 'tot' && m.st !== 'schlaf' && m.st !== 'grab' && dist2(m.x, m.z, ME.x, ME.z) < 8);
+function verstRaus(v) { const d = verstDef(v.k).r + .65; let b = v.r; for (const q of [0, .8, -.8, 1.6, -1.6, PI]) { const x = v.x + Math.sin(v.r + q) * d, z = v.z + Math.cos(v.r + q) * d; if (!COL.some((c) => c.vid !== v.id && dist2(c.x, c.z, x, z) < c.r + .45)) { b = v.r + q; break; } } ME.x = v.x + Math.sin(b) * d; ME.z = v.z + Math.cos(b) * d; collide(ME, .42); }
+const verstWeiter = () => !ME.hidden.v || (W.verst || []).some((q) => q.id === ME.hidden.v.id);
+let abbauT = -9, abbauId = ''; const abbauBar = () => ME && !ME.hidden && !ME.plan && !ME.turm && W.phase === 'day' && verstBei(ME.x, ME.z, 2.7);
+function abbauen() { const v = abbauBar(); if (!v) return; if (abbauId === v.id && U.time.value - abbauT < 3) { abbauId = ''; act({ k: 'verstweg', id: v.id }); } else { abbauId = v.id; abbauT = U.time.value; toast(`Noch einmal tippen, dann baust du das ${verstDef(v.k).n} ab.`); SND.play('klick'); } }
+// ---------- Host: bauen, abbauen, schnüffeln ----------
+function bauVerst(key, r, a) {
+  const d = verstDef(a.v), x = r2(+a.x), z = r2(+a.z); if (!d || !isFinite(x) || !isFinite(z) || !inHain(r.x, r.z) || dist2(x, z, r.x, r.z) > 5) return; const zu = verstPlatz(d.id, x, z), c = bauC(d); if (zu) return say(zu, 'bad', key);
+  if (!canPay(c)) return say('Dafür fehlt Material: ' + Object.keys(c).filter((k) => (W.store[k] || 0) < c[k]).map((k) => `${c[k] - (W.store[k] || 0)} ${RES[k]}`).join(', '), 'bad', key);
+  pay(c); W.verst.push({ id: 'v' + uid(6), k: d.id, x, z, r: r2(+a.r || 0) }); touch('verst', 'store'); fx('verst', { x, z, v: d.id, by: key });
+}
+function wegVerst(key, r, id) {
+  const v = W.verst.find((q) => q.id === id); if (!v || dist2(v.x, v.z, r.x, r.z) > 4.5) return; for (const [, o] of RT) if (o.fl & F.VERSTECKT && dist2(o.x, o.z, v.x, v.z) < 1.2) return say('Da sitzt gerade jemand drin.', 'bad', key);
+  const c = bauC(verstDef(v.k)), g = {}; for (const k in c) if (c[k] > 1) W.store[k] = (W.store[k] || 0) + (g[k] = Math.floor(c[k] / 2)); W.verst = W.verst.filter((q) => q !== v); touch('verst', 'store'); fx('verstweg', { x: v.x, z: v.z, g }, null);
+}
+function riecht(m, out, dt) {                    // sucht ein besetztes Laubversteck in der Nähe
+  if (!O().spuer || m.nT > U.time.value) return; for (const q of out) { if (!(q.r.fl & F.VERSTECKT) || q.r0.nT > U.time.value || dist2(m.x, m.z, q.r.x, q.r.z) > 9) continue; const v = verstBei(q.r.x, q.r.z); if (!v || v.k !== 'laub') continue;
+    if (Math.random() < dt * .5 * O().spuer / 100) { m.st = 'schnuff'; m.sn = q.p.key; m.tm = 3; m.an = 0; m.luft = 0; q.r0.nT = U.time.value + 14; fx('schnuff', {}, q.p.key); return; } }
+}
+function schnuffeln(m, T, dt, see) {
+  const q = T.find((o) => o.p.key === m.sn), ende = (s) => { m.st = s; m.arr = 1; m.gt = 0; m.nT = U.time.value + 12; if (q) q.r0.nT = U.time.value + 11 * 100 / Math.max(25, O().spuer); };
+  if (see) { fx('schrei', { x: m.x, z: m.z }); return ende('jagd'); } if (!q || !(q.r.fl & F.VERSTECKT)) return ende('lauf'); const d = dist2(m.x, m.z, q.r.x, q.r.z); if (d > 2.35) { m.an += dt; monMove(m, q.r.x, q.r.z, 3.3 * D_().sp, dt); if (m.an > 7) ende('lauf'); return; }
+  m.yaw = dampA(m.yaw, Math.atan2(q.r.x - m.x, q.r.z - m.z), 6, dt); m.tm -= dt; m.luft = q.r.fl & F.ATEM ? Math.max(0, m.luft - dt * .5) : m.luft + dt;
+  if (m.luft > .9) { ende('jagd'); m.tgt = m.sn; m.lost = 0; m.lx = q.r.x; m.lz = q.r.z; m.cd = .5; fx('schrei', { x: m.x, z: m.z }); fx('raus', {}, m.sn); } else if (m.tm <= 0) { ende('lauf'); m.gx = null; }
+}
+
+// =====================================================================
 //  5  FIGUREN – Hainbewohner (ein Netz mit starren Knochen)
 // =====================================================================
 const HAUT = ['#e8b592', '#c98d62', '#8f5d3d', '#f0c8a8', '#6d452e', '#d9a077'];
@@ -1872,15 +1982,15 @@ class KlirrerSchar {
       const ox = v.x, oz = v.z; v.x = damp(v.x, m.x, 11, dt); v.z = damp(v.z, m.z, 11, dt); if (dist2(v.x, v.z, m.x, m.z) > 8) { v.x = m.x; v.z = m.z; v.init = false; } v.yaw = dampA(v.yaw, m.yaw, 9, dt); v.st = m.st;
       const sp = dt > 0 ? dist2(ox, oz, v.x, v.z) / dt : 0; v.sp = damp(v.sp || 0, sp, 8, dt);
       const sl = m.st === 'schlaf', dead = m.st === 'tot', grab = m.st === 'grab', jagd = m.st === 'jagd' || m.st === 'ziel' || m.st === 'biss';
-      const fest = m.st === 'fest'; const ht = fest ? .95 : dead ? .5 : sl ? .62 : grab ? -2.4 : m.st === 'ziel' ? .95 : m.st === 'biss' ? 1.5 : 1.38; v.h = damp(v.h, ht, grab ? 1.1 : 6, dt);
+      const fest = m.st === 'fest'; const ht = fest ? .95 : dead ? .5 : m.st === 'schnuff' ? .92 + Math.sin(T * 6) * .16 : sl ? .62 : grab ? -2.4 : m.st === 'ziel' ? .95 : m.st === 'biss' ? 1.5 : 1.38; v.h = damp(v.h, ht, grab ? 1.1 : 6, dt);
       const bob = sl || dead ? 0 : Math.sin(T * 7 + m.id * 2) * .035 * clamp(v.sp, 0, 1) * 2 + Math.sin(T * 1.7 + m.id) * .03;
       v.lu = damp(v.lu || 0, m.st === 'biss' ? .9 : m.st === 'ziel' ? -.5 : 0, 14, dt);
       const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), bx = v.x + fx * v.lu, bz = v.z + fz * v.lu; v.g.position.set(bx, v.h + bob, bz); v.g.rotation.set(m.st === 'ziel' ? -.28 : m.st === 'biss' ? .22 : dead ? .2 : 0, v.yaw, dead ? .35 : fest ? Math.sin(T * 23 + m.id) * .07 : Math.sin(T * 5 + m.id) * .02 * v.sp, 'YXZ');
       const ks = sl ? .25 : jagd ? 11 : dead ? 0 : 3; v.key.rotation.y += ks * dt;
-      v.col.lerp(_c.set(dead ? 0x1a120c : sl ? 0x4a2c10 : jagd || fest ? 0xff2a14 : m.st === 'horch' ? 0xfff0a0 : 0xffa040), 1 - Math.exp(-6 * dt)); v.eye.material.color.copy(v.col); v.gl.material.color.copy(v.col); v.gl.material.opacity = sl || dead ? .12 : .75; const ho = sl || dead || grab ? 0 : turmBlick() * ENV.night * (jagd ? .6 : .42); v.hl.visible = ho > .01; v.hl.material.opacity = ho; v.hl.material.color.copy(v.col); v.cone.material.uniforms.c.value.copy(v.col); v.cone.material.uniforms.o.value = sl || dead || grab ? 0 : lerp(.06, .34, ENV.night); v.cone.visible = v.cone.material.uniforms.o.value > .01;
+      v.col.lerp(_c.set(dead ? 0x1a120c : sl ? 0x4a2c10 : jagd || fest ? 0xff2a14 : m.st === 'horch' || m.st === 'schnuff' ? 0xfff0a0 : 0xffa040), 1 - Math.exp(-6 * dt)); v.eye.material.color.copy(v.col); v.gl.material.color.copy(v.col); v.gl.material.opacity = sl || dead ? .12 : .75; const ho = sl || dead || grab ? 0 : turmBlick() * ENV.night * (jagd ? .6 : .42); v.hl.visible = ho > .01; v.hl.material.opacity = ho; v.hl.material.color.copy(v.col); v.cone.material.uniforms.c.value.copy(v.col); v.cone.material.uniforms.o.value = sl || dead || grab ? 0 : lerp(.06, .34, ENV.night); v.cone.visible = v.cone.material.uniforms.o.value > .01;
       if (!sl && !dead && !grab) lightSrc.push({ x: bx + fx * 2.6, y: 1.5, z: bz + fz * 2.6, col: v.col.getHex(), int: lerp(0, jagd ? 13 : 15, ENV.night), r: 13, flick: 0 });
       // Ticken
-      v.tick -= dt * (jagd ? 3.4 : 1); if (v.tick <= 0 && !sl && !dead) { v.tick = .55; SND.play('tick', v.x, v.z, jagd ? 1.25 : 1); }
+      v.tick -= dt * (jagd ? 3.4 : m.st === 'schnuff' ? 2.2 : 1); if (v.tick <= 0 && !sl && !dead) { v.tick = .55; SND.play('tick', v.x, v.z, jagd ? 1.25 : 1); }
       // Beine
       const c = Math.cos(v.yaw), s = Math.sin(v.yaw), vx = dt > 0 ? (v.x - ox) / dt : 0, vz = dt > 0 ? (v.z - oz) / dt : 0;
       for (let i = 0; i < LEGS; i++) {
@@ -1979,7 +2089,7 @@ let W = null, ME = null;                     // Weltzustand (wird gespeichert) u
 const RT = new Map();                        // Laufzeitdaten aller Figuren: key -> {x,z,yaw,a,fl,noise,bot}
 let MON = [], monId = 1, lures = [], isHost = true, paused = false;
 const BOTS = { bot1: { name: 'Mira', col: 3, look: 1 }, bot2: { name: 'Tamo', col: 4, look: 5 } };
-const F = { FACKEL: 1, SPEER: 2, EISEN: 4, LEISE: 8, VERSTECKT: 16, UNTEN: 32, SCHLAF: 64, GRUBE: 128, TURM: 256 };
+const F = { FACKEL: 1, SPEER: 2, EISEN: 4, LEISE: 8, VERSTECKT: 16, UNTEN: 32, SCHLAF: 64, GRUBE: 128, TURM: 256, ATEM: 512 };
 const SHIFTS = () => W ? W.shifts : [0, 0, 0, 0, 0, 0, 0, 0];
 const nodeHp = (n) => W && W.nodes[n.id] ? W.nodes[n.id][0] : n.def.hp;
 const bauFertig = (id) => !!(W && W.built[id] && W.built[id].done);
@@ -1989,7 +2099,7 @@ const dirty = new Set(), touch = (...k) => k.forEach((x) => dirty.add(x));
 const P_ = (key) => W.players[key];
 
 function newWorld(name, opts) {
-  return { v: 1, id: uid(10), name, code: raumCode(), seed: (Math.random() * 4e9) >>> 0, opts: normOpts(opts), day: 1, night: 0, phase: 'day', t: 12, play: 0, shifts: [0, 0, 0, 0, 0, 0, 0, 0], moves: [], store: { holz: 2, stein: 0, faser: 1, essen: 4, metall: 0 }, nodes: {}, beds: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], built: {}, map: Array(8).fill('.'.repeat(169)), known: [0, 0, 0, 0, 0], seen: {}, read: {}, taken: {}, bags: [], chalk: [], fallen: {}, eisen: [], final: null, won: 0, stats: { kills: 0, faints: 0, cells: 0, wood: 0 }, players: {}, saved: Date.now() };
+  return { v: 1, id: uid(10), name, code: raumCode(), seed: (Math.random() * 4e9) >>> 0, opts: normOpts(opts), day: 1, night: 0, phase: 'day', t: 12, play: 0, shifts: [0, 0, 0, 0, 0, 0, 0, 0], moves: [], store: { holz: 2, stein: 0, faser: 1, essen: 4, metall: 0 }, nodes: {}, verst: [], beds: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], built: {}, map: Array(8).fill('.'.repeat(169)), known: [0, 0, 0, 0, 0], seen: {}, read: {}, taken: {}, bags: [], chalk: [], fallen: {}, eisen: [], final: null, won: 0, stats: { kills: 0, faints: 0, cells: 0, wood: 0 }, players: {}, saved: Date.now() };
 }
 // Wer außerhalb der Außenmauer (oder ohne gültige Position) gespeichert ist, kommt an seinen Schlafplatz
 const ausserhalb = (x, z) => typeof x !== 'number' || typeof z !== 'number' || !isFinite(x) || !isFinite(z) || Math.abs(x) > HALF - .4 || Math.abs(z) > HALF - .4;
@@ -2062,6 +2172,8 @@ function doAct(key, a) {
     case 'dose': if (p.dose < 1) return; p.dose--; meDirty(key); lures.push({ x: a.x, z: a.z, t: 7, n: 0 }); fx('wurf', { x0: r.x, z0: r.z, x: a.x, z: a.z }); for (const m of MON) if (m.st !== 'tot' && m.st !== 'grab' && dist2(m.x, m.z, a.x, a.z) < 46 && (m.st !== 'jagd' || Math.random() < .8)) { m.st = 'horch'; m.hx = a.x; m.hz = a.z; m.tm = 6; m.tgt = null; } return;
     case 'falle': return fallAct(key, p, r, a);
     case 'fang': return legEisen(key, p, a);
+    case 'verst': return bauVerst(key, r, a);
+    case 'verstweg': return wegVerst(key, r, a.id);
     case 'fangweg': return nimmEisen(key, p, r, a.id);
     case 'zieh': { const o = RT.get(a.key); if (!o || !(o.fl & F.GRUBE) || dist2(o.x, o.z, r.x, r.z) > 5) return; fx('raushilf', { x: r.x, z: r.z }, a.key); return; }
     case 'chalk': { const i = W.chalk.findIndex((c) => dist2(c[0], c[1], a.x, a.z) < 1.1); if (i >= 0) W.chalk.splice(i, 1); else { W.chalk.push([r2(a.x), r2(a.z), r2(a.r), p.col]); if (W.chalk.length > 80) W.chalk.shift(); } touch('chalk'); fx('kreide', { x: a.x, z: a.z }); return; }
@@ -2194,7 +2306,9 @@ function monTick(dt, ps) {
     if (m.st === 'schlaf') { if (hear) { m.st = 'jagd'; m.tgt = hear.p.key; m.lost = 0; m.day = 1; fx('schrei', { x: m.x, z: m.z }); } continue; }
     if (see) { if (m.tgt !== see.p.key || (m.st !== 'jagd' && m.st !== 'ziel' && m.st !== 'biss')) { if (m.st === 'lauf' || m.st === 'horch') { m.st = 'jagd'; fx('schrei', { x: m.x, z: m.z }); } m.tgt = see.p.key; } m.lost = 0; m.lx = see.r.x; m.lz = see.r.z; }
     else if (hear && m.st === 'lauf') { m.st = 'horch'; m.hx = hear.r.x + (Math.random() - .5) * 5; m.hz = hear.r.z + (Math.random() - .5) * 5; m.tm = 7; }
+    if (B && (m.st === 'lauf' || m.st === 'horch')) riecht(m, out, dt);
     switch (m.st) {
+      case 'schnuff': schnuffeln(m, T, dt, see); break;
       case 'lauf': {
         if (m.day) { m.st = 'schlaf'; m.day = 0; break; }
         m.hint -= dt; if (m.gx == null || m.arr) { if (B && Math.random() < .75) { const q = out.length && Math.random() < .7 ? pick(out).r : { x: 0, z: 0 }; m.gx = clamp(cellOf(q.x) + Math.floor(Math.random() * 5) - 2, 0, N - 1); m.gz = clamp(cellOf(q.z) + Math.floor(Math.random() * 5) - 2, 0, N - 1); } else if (m.hint < 0 && out.length) { m.hint = 22 + Math.random() * 20; const q = pick(out).r; m.gx = clamp(cellOf(q.x) + Math.floor(Math.random() * 5) - 2, 0, N - 1); m.gz = clamp(cellOf(q.z) + Math.floor(Math.random() * 5) - 2, 0, N - 1); } else { const cx = cellOf(m.x), cz = cellOf(m.z); m.gx = clamp(cx + Math.floor(Math.random() * 13) - 6, 0, N - 1); m.gz = clamp(cz + Math.floor(Math.random() * 13) - 6, 0, N - 1); } if (!B && inHainC(m.gx, m.gz)) { m.gx = null; break; } m.arr = 0; m.wait = .4 + Math.random() * 1.6; }
@@ -2273,18 +2387,19 @@ const REGELN = [
     { id: 'fallen', n: 'Anzahl pro Sektor', min: 0, max: 12, st: 1, f: (v) => v ? v + '' : 'keine' },
     { id: 'fschaden', n: 'Schaden', min: 0, max: 300, st: 10, f: proz }] },
   { g: 'Hain', l: [
-    { id: 'bau', n: 'Baukosten der Gebäude', min: 0, max: 300, st: 10, f: (v) => v ? proz(v) : 'kostenlos' },
-    { id: 'torAb', n: 'Tore klemmen ab Nacht', min: 0, max: 30, st: 1, f: (v) => v ? v + '' : 'nie', h: (v) => v ? `Ab Nacht ${v} schließen die Tore nicht mehr ganz, und die Klirrer kommen in den Hain.` : 'Im Hain seid ihr nachts immer sicher.' }] },
+    { id: 'bau', n: 'Baukosten', min: 0, max: 300, st: 10, f: (v) => v ? proz(v) : 'kostenlos' },
+    { id: 'torAb', n: 'Tore klemmen ab Nacht', min: 0, max: 30, st: 1, f: (v) => v ? v + '' : 'nie', h: (v) => v ? `Ab Nacht ${v} schließen die Tore nicht mehr ganz, und die Klirrer kommen in den Hain.` : 'Im Hain seid ihr nachts immer sicher.' },
+    { id: 'spuer', n: 'Spürnase der Klirrer', min: 0, max: 300, st: 25, f: (v) => v ? proz(v) : 'aus', h: (v) => v ? 'Wie oft sie an besetzten Laubverstecken schnüffeln.' : 'Selbst gebaute Verstecke sind dann immer sicher.' }] },
   { g: 'Mitspieler', l: [
     { id: 'helfer', n: 'Helfer Mira und Tamo', seg: [[-1, 'Automatisch'], [0, 'Keine'], [1, 'Einer'], [2, 'Beide']], h: (v) => v < 0 ? 'Allein kommen beide, zu zweit einer, ab drei Läufern keiner.' : '' },
     { id: 'max', n: 'Läufer höchstens', min: 2, max: 6, st: 1, f: (v) => v === 2 ? '2 – du und ein Freund' : v + '' }] },
 ];
 const ROPT = Object.fromEntries(REGELN.flatMap((g) => g.l).map((r) => [r.id, r]));
-const NORMAL = { tag: 360, nacht: 140, dunkel: 60, lp: 100, ausdauer: 100, hunger: 100, klirrer: 5, plus: .5, schaden: 100, tempo: 100, gehoer: 100, leben: 100, fallen: 7, fschaden: 100, bau: 100, torAb: 0, helfer: -1, max: 6 };
+const NORMAL = { tag: 360, nacht: 140, dunkel: 60, lp: 100, ausdauer: 100, hunger: 100, klirrer: 5, plus: .5, schaden: 100, tempo: 100, gehoer: 100, leben: 100, fallen: 7, fschaden: 100, bau: 100, torAb: 0, spuer: 100, helfer: -1, max: 6 };
 const VORLAGEN = [
   ['normal', 'Normal', 'lange Tage', {}],
-  ['ruhig', 'Entspannt', 'wenige Klirrer', { klirrer: 3, schaden: 60, tempo: 90, gehoer: 75, leben: 75, fallen: 4, fschaden: 60, dunkel: 40, lp: 150, hunger: 50 }],
-  ['hart', 'Gnadenlos', 'viele, schnell', { klirrer: 8, schaden: 150, tempo: 110, gehoer: 125, leben: 125, fallen: 10, fschaden: 150, dunkel: 90 }],
+  ['ruhig', 'Entspannt', 'wenige Klirrer', { klirrer: 3, schaden: 60, tempo: 90, gehoer: 75, leben: 75, fallen: 4, fschaden: 60, dunkel: 40, lp: 150, hunger: 50, spuer: 50 }],
+  ['hart', 'Gnadenlos', 'viele, schnell', { klirrer: 8, schaden: 150, tempo: 110, gehoer: 125, leben: 125, fallen: 10, fschaden: 150, dunkel: 90, spuer: 150 }],
   ['blitz', 'Blitz', '2 + 2 Minuten', { tag: 120, nacht: 120, bau: 50 }],
   ['belagerung', 'Belagerung', 'Hain in Gefahr', { tag: 240, nacht: 150, klirrer: 4, plus: 1, torAb: 3 }],
 ];
@@ -2457,6 +2572,7 @@ function mapMarks(x, u, big) {
   if (W.seen.exit) { const c = GEO.exit.c, X = (c[0] + .5) * u, Y = (c[1] + .5) * u; x.fillStyle = '#a3301b'; x.beginPath(); x.arc(X, Y, u * .72, 0, TAU); x.fill(); x.fillStyle = PERG; x.fillRect(X - u * .12, Y - u * .45, u * .24, u * .9); }
   for (const f of FALLEN) if (W.seen[f.id] && !(f.k === 'draht' && fallOffen(f))) { const X = (f.x + HALF) / CELL * u, Y = (f.z + HALF) / CELL * u, q = u * .24; x.strokeStyle = '#a3301b'; x.lineWidth = Math.max(1.2, u * .13); x.beginPath(); if (f.k === 'grube') x.rect(X - q, Y - q, q * 2, q * 2); else { x.moveTo(X - q, Y - q); x.lineTo(X + q, Y + q); x.moveTo(X + q, Y - q); x.lineTo(X - q, Y + q); } x.stroke(); }
   for (const e of W.eisen || []) { x.strokeStyle = '#4c6a33'; x.lineWidth = Math.max(1.2, u * .13); x.beginPath(); x.arc((e.x + HALF) / CELL * u, (e.z + HALF) / CELL * u, u * .24, 0, TAU); x.stroke(); }
+  for (const v of W.verst || []) { const X = (v.x + HALF) / CELL * u, Y = (v.z + HALF) / CELL * u, q = u * .36; x.fillStyle = v.k === 'loch' ? '#5d4731' : '#2f4a1e'; x.beginPath(); x.moveTo(X, Y - q); x.lineTo(X + q, Y + q * .8); x.lineTo(X - q, Y + q * .8); x.closePath(); x.fill(); }
   for (const b of W.bags) if (b.k === 'beutel' && !inHain(b.x, b.z)) { x.fillStyle = '#a8593c'; x.beginPath(); x.arc((b.x + HALF) / CELL * u, (b.z + HALF) / CELL * u, u * .34, 0, TAU); x.fill(); }
   for (const c of W.chalk) { x.save(); x.translate((c[0] + HALF) / CELL * u, (c[1] + HALF) / CELL * u); x.rotate(PI - c[2]); x.strokeStyle = 'rgba(47,111,148,.9)'; x.lineWidth = Math.max(1, u * .12); x.beginPath(); x.moveTo(0, u * .3); x.lineTo(0, -u * .3); x.moveTo(-u * .2, -u * .08); x.lineTo(0, -u * .32); x.lineTo(u * .2, -u * .08); x.stroke(); x.restore(); }
   for (const [k, r] of RT) { if (k === CFG.key || (r.bot && !big)) continue; const p = P_(k) || BOTS[k]; if (!p) continue; const X = (r.x + HALF) / CELL * u, Y = (r.z + HALF) / CELL * u; x.fillStyle = FARBEN[p.col]; x.strokeStyle = INK; x.lineWidth = Math.max(1, u * .12); x.beginPath(); x.arc(X, Y, u * (r.bot ? .3 : .5), 0, TAU); x.fill(); x.stroke(); }
@@ -2464,6 +2580,7 @@ function mapMarks(x, u, big) {
 }
 const miniC = $('#mini canvas'), miniX = miniC.getContext('2d');
 function drawMini() {
+  $('#mini').classList.toggle('zu', !!CFG.miniAus); if (CFG.miniAus) return;
   const x = miniX, S = 208, u = 13; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S); x.save(); x.beginPath(); const R = rng(4); for (let i = 0; i <= 40; i++) { const a = i / 40 * 4, s = Math.floor(a) % 4, f = a - Math.floor(a), j = 3 + R() * 4, p = [[f * S, j], [S - j, f * S], [S - f * S, S - j], [j, S - f * S]][s]; i ? x.lineTo(...p) : x.moveTo(...p); } x.closePath(); x.clip(); x.drawImage(perg(), 0, 0, S, S);
   const dr = CFG.dreh ? -PI / 2 - Math.atan2(Math.cos(cy), Math.sin(cy)) : 0; x.translate(S / 2, S / 2); x.rotate(dr); x.translate(-(ME.x + HALF) / CELL * u, -(ME.z + HALF) / CELL * u); const cx = cellOf(ME.x), cz = cellOf(ME.z), w = CFG.dreh ? 12 : 9; mapHain(x, u); mapCells(x, u, cx - w, cz - w, cx + w, cz + w); mapMarks(x, u, false); x.restore();
   x.font = "700 24px Grenze, serif"; x.fillStyle = INK; x.textAlign = 'center'; if (dr) { const a = dr - PI / 2, k = 88 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); x.fillText('N', S / 2 + Math.cos(a) * k, S / 2 + Math.sin(a) * k + 8); } else x.fillText('N', S / 2, 25);
@@ -2491,15 +2608,15 @@ $('#panel').addEventListener('pointerdown', (e) => { if (e.target.id === 'panel'
 const costHtml = (c) => `<span class="cost">${Object.entries(c).map(([k, v]) => `<span class="${(W.store[k] || 0) >= v ? '' : 'no'}" title="${RES[k]}">${ico(k)} ${W.store[k] || 0}/${v}</span>`).join('')}</span>`;
 const stockHtml = () => `<div class="stock">${Object.keys(RES).map((k) => `<span title="${RES[k]}">${ico(k)} ${W.store[k] || 0}</span>`).join('')}</div>`;
 function panelCraft() {
-  const draw = (el) => { const p = P_(CFG.key); el.innerHTML = stockHtml() + REZEPTE.map((z) => { const zu = z.need && !bauFertig(z.need), hat = z.once && p[{ schuhe: 'shoes', rucksack: 'pack' }[z.id]], n = { fackel: p.torch, verband: p.band, dose: p.dose, fang: p.fang }[z.id], trag = p.w === z.id ? `Im Gebrauch, noch ${p.wh} Stiche.` : ''; return `<div class="row"><div class="ic">${ico(z.ic)}</div><div><b>${z.n}${n ? ` (${n} dabei)` : ''}</b><small>${trag || (zu ? 'Braucht die Schmiede.' : z.d)}</small>${costHtml(z.c)}</div><button class="btn" data-c="${z.id}" ${zu || hat || !canPay(z.c) ? 'disabled' : ''}>${hat ? 'Hast du' : 'Bauen'}</button></div>`; }).join(''); el.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { act({ k: 'craft', id: b.dataset.c }); setTimeout(() => panel === 'craft' && draw(el), NET.mode === 'guest' ? 260 : 20); }); };
+  const draw = (el) => { const p = P_(CFG.key); el.innerHTML = stockHtml() + REZEPTE.map((z) => { const zu = z.need && !bauFertig(z.need), hat = z.once && p[{ schuhe: 'shoes', rucksack: 'pack' }[z.id]], n = { fackel: p.torch, verband: p.band, dose: p.dose, fang: p.fang }[z.id], trag = p.w === z.id ? `Im Gebrauch, noch ${p.wh} Stiche.` : ''; return `<div class="row"><div class="ic">${ico(z.ic)}</div><div><b>${z.n}${n ? ` (${n} dabei)` : ''}</b><small>${trag || (zu ? 'Braucht die Schmiede.' : z.d)}</small>${costHtml(z.c)}</div><button class="btn" data-c="${z.id}" ${zu || hat || !canPay(z.c) ? 'disabled' : ''}>${hat ? 'Hast du' : 'Bauen'}</button></div>`; }).join('') + `<h3>Verstecke im Hain</h3><p>${O().torAb ? 'Wenn die Tore klemmen, suchen euch die Klirrer hier drin. Stell Verstecke auf, wo du willst.' : 'Bei euch halten die Tore, im Hain ist es nachts sicher. Verstecke brauchst du erst, wenn du in den Spielregeln „Tore klemmen“ einstellst.'} Aufgestellt: ${W.verst.length} von ${VMAX}.</p>` + VERSTECKE.map((v) => `<div class="row"><div class="ic">${ico(v.ic)}</div><div><b>${v.n}</b><small>${v.d}</small>${costHtml(bauC(v))}</div><button class="btn" data-ver="${v.id}" ${canPay(bauC(v)) && W.verst.length < VMAX ? '' : 'disabled'}>Aufstellen</button></div>`).join(''); el.querySelectorAll('[data-ver]').forEach((b) => b.onclick = () => { closePanel(); planStart(b.dataset.ver); }); el.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { act({ k: 'craft', id: b.dataset.c }); setTimeout(() => panel === 'craft' && draw(el), NET.mode === 'guest' ? 260 : 20); }); };
   openPanel('craft', '<h2>Werkbank</h2><div id="cr"></div>', () => draw($('#cr')), () => draw($('#cr')));
 }
 const codeHtml = () => `<div class="code">${W.known.map((k, i) => `<div class="${k ? 'k' : ''}">${k ? symImg(GEO.sym[GEO.code[i]]) : '?'}</div>`).join('')}</div>`;
 function kartenInfo() { const n = W.known.filter(Boolean).length; return `<p style="margin:10px 0 0"><b>Das Muster</b> ${n === 5 ? '– geknackt!' : `– ${n} von 5 Zeichen`}</p>${codeHtml()}<p>${ico('hebel')} Hebel umgelegt: ${hebelN()} von 3<br>${ico('tor')} ${W.seen.exit ? 'Das letzte Tor ist eingezeichnet.' : 'Das letzte Tor habt ihr noch nicht gefunden. Es liegt irgendwo in der Außenmauer.'}</p>`; }
 function panelMap(tisch) {
   const lose = tisch ? Object.keys(fresh).filter((s) => Object.keys(fresh[s]).length) : []; table = {}; lose.forEach((s, i) => { const r = 1 + hash(s, W.day, Object.keys(fresh[s]).length) % 3; table[s] = { rot: r, vis: r }; });
-  openPanel('map', `<h2>${tisch ? 'Kartentisch' : 'Karte'}</h2><p id="mapP">${lose.length ? 'Deine neuen Blätter liegen verdreht. Fass sie an und dreh sie mit dem Finger, bis die grüne Kante zum Hain zeigt. Antippen dreht sie ein Viertel weiter.' : tisch ? 'Keine neuen Blätter. Lauf tagsüber durchs Labyrinth, dann zeichnest du automatisch mit.' : Object.keys(fresh).length ? 'Orange: frisch gezeichnet. Kleb es am Kartentisch im Hain ein, damit alle es sehen.' : 'Was ihr gemeinsam kartiert habt.'}</p><canvas id="mapCv" width="858" height="858"></canvas><div class="leg"><span style="color:#2f6f94">${ico('stele')} <i style="color:var(--tinte);font-style:normal">Stele (Raute), Hebel (Quadrat)</i></span><span style="color:#a3301b">${ico('tor')} <i style="color:var(--tinte);font-style:normal">Letztes Tor</i></span><span><b style="color:#a3301b">×</b> Falle</span><span><b style="color:#a3301b">□</b> Fallgrube</span><span><b style="color:#4c6a33">○</b> Fangeisen</span><span style="color:#a3301b">Rot gezeichnet: Gänge stimmen nicht mehr</span></div><div id="mapI">${kartenInfo()}</div>`, () => {
-    const cv = $('#mapCv'); drawBig(cv, tisch);
+  openPanel('map', `<h2>${tisch ? 'Kartentisch' : 'Karte'}</h2><p id="mapP">${lose.length ? 'Deine neuen Blätter liegen verdreht. Fass sie an und dreh sie mit dem Finger, bis die grüne Kante zum Hain zeigt. Antippen dreht sie ein Viertel weiter.' : tisch ? 'Keine neuen Blätter. Lauf tagsüber durchs Labyrinth, dann zeichnest du automatisch mit.' : Object.keys(fresh).length ? 'Orange: frisch gezeichnet. Kleb es am Kartentisch im Hain ein, damit alle es sehen.' : 'Was ihr gemeinsam kartiert habt.'}</p><canvas id="mapCv" width="858" height="858"></canvas><div class="leg"><span style="color:#2f6f94">${ico('stele')} <i style="color:var(--tinte);font-style:normal">Stele (Raute), Hebel (Quadrat)</i></span><span style="color:#a3301b">${ico('tor')} <i style="color:var(--tinte);font-style:normal">Letztes Tor</i></span><span><b style="color:#a3301b">×</b> Falle</span><span><b style="color:#a3301b">□</b> Fallgrube</span><span><b style="color:#4c6a33">○</b> Fangeisen</span><span><b style="color:#2f4a1e">▲</b> Versteck</span><span style="color:#a3301b">Rot gezeichnet: Gänge stimmen nicht mehr</span></div><div id="mapI">${kartenInfo()}</div>${tisch ? '' : miniSeg()}`, (el) => {
+    const cv = $('#mapCv'); drawBig(cv, tisch); segs(el, (k, v) => { if (k === 'dreh') { miniSet(v); saveCfg(); } });
     if (tisch) blattDrehen(cv);
   }, refreshMap);
 }
@@ -2521,8 +2638,9 @@ function panelTor() {
 // ---------- Menüs ----------
 const seg = (id, cur, opts) => `<div class="seg" data-seg="${id}">${opts.map(([v, t, s]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div>`;
 function segs(el, cb) { el.querySelectorAll('[data-seg]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.onclick = () => { g.querySelectorAll('button').forEach((q) => q.classList.remove('on')); b.classList.add('on'); SND.play('klick'); cb(g.dataset.seg, b.dataset.v); })); }
-const settingsHtml = () => `<label class="f">Grafik</label>${seg('q', CFG.q, [['auto', 'Automatisch'], ['niedrig', 'Sparsam'], ['mittel', 'Mittel'], ['hoch', 'Schön']])}<label class="f">Kamera</label>${seg('ego', CFG.ego ? 1 : 0, [[0, 'Hinter der Figur'], [1, 'Aus den Augen']])}<label class="f">Minikarte</label>${seg('dreh', CFG.dreh ? 1 : 0, [[0, 'Norden oben'], [1, 'Dreht sich mit']])}<label class="f" for="sV">Lautstärke</label><input type="range" id="sV" min="0" max="1" step=".05" value="${CFG.vol}"><label class="f" for="sS">Umsehen: Empfindlichkeit</label><input type="range" id="sS" min=".4" max="2.2" step=".1" value="${CFG.sens}">`;
-function bindSettings(el) { segs(el, (k, v) => { if (k === 'q') { CFG.q = v; setQuality(v); } if (k === 'ego') CFG.ego = v === '1'; if (k === 'dreh') CFG.dreh = v === '1'; saveCfg(); }); $('#sV').oninput = (e) => SND.vol(+e.target.value); $('#sS').oninput = (e) => { CFG.sens = +e.target.value; saveCfg(); }; }
+const miniSeg = () => `<label class="f">Minikarte</label>${seg('dreh', CFG.miniAus ? 2 : CFG.dreh ? 1 : 0, [[0, 'Norden oben'], [1, 'Dreht sich mit'], [2, 'Aus']])}`, miniSet = (v) => { CFG.dreh = v === '1'; CFG.miniAus = v === '2'; $('#mini').classList.toggle('zu', CFG.miniAus); };
+const settingsHtml = () => `<label class="f">Grafik</label>${seg('q', CFG.q, [['auto', 'Automatisch'], ['niedrig', 'Sparsam'], ['mittel', 'Mittel'], ['hoch', 'Schön']])}<label class="f">Kamera</label>${seg('ego', CFG.ego ? 1 : 0, [[0, 'Hinter der Figur'], [1, 'Aus den Augen']])}${miniSeg()}<label class="f" for="sV">Lautstärke</label><input type="range" id="sV" min="0" max="1" step=".05" value="${CFG.vol}"><label class="f" for="sS">Umsehen: Empfindlichkeit</label><input type="range" id="sS" min=".4" max="2.2" step=".1" value="${CFG.sens}">`;
+function bindSettings(el) { segs(el, (k, v) => { if (k === 'q') { CFG.q = v; setQuality(v); } if (k === 'ego') CFG.ego = v === '1'; if (k === 'dreh') miniSet(v); saveCfg(); }); $('#sV').oninput = (e) => SND.vol(+e.target.value); $('#sS').oninput = (e) => { CFG.sens = +e.target.value; saveCfg(); }; }
 function panelPause() {
   paused = NET.mode === 'solo'; const g = NET.mode === 'guest';
   openPanel('pause', `<h2>${esc(W.name)}</h2><p>Tag ${W.day} · ${W.phase === 'night' ? 'Nacht' : 'Tag'} · gespielt ${Math.floor(W.play / 60)} Minuten${paused ? ' · angehalten' : ' · läuft weiter'}</p><div class="btns"><button class="btn g" id="pI">${NET.mode === 'solo' ? 'Freunde einladen' : 'Raum ' + NET.code}</button><button class="btn" id="pR">Spielregeln</button><button class="btn" id="pH">Anleitung</button></div>${settingsHtml()}<div class="btns">${g ? '<button class="btn l" id="pK">Welt bei mir sichern</button>' : ''}<button class="btn l" id="pQ">${g ? 'Raum verlassen' : 'Speichern und zum Titel'}</button></div>`, (el) => { bindSettings(el); $('#pI').onclick = panelInvite; $('#pR').onclick = panelRegeln; $('#pH').onclick = () => panelHelp(panelPause); if (g) $('#pK').onclick = () => NET.toHost({ t: 'welt?' }); $('#pQ').onclick = quitToTitle; });
@@ -2532,7 +2650,7 @@ function panelInvite() {
   const show = (ok, t) => { if (panel !== 'invite') return; if (!ok) { $('#ivT').textContent = t; return; } const url = location.origin + location.pathname + '#raum=' + NET.code; $('#ivT').textContent = NET.mode === 'host' ? 'Code ansagen oder Link schicken. Der Raum ist offen, solange dein Spiel läuft. ' + (O().max === 2 ? 'Platz ist für einen Freund.' : `Bis zu ${O().max} Läufer.`) : 'In diesem Raum seid ihr gerade.'; $('#ivB').innerHTML = `<div class="codeBig">${NET.code}</div><div class="plist" id="ivL"></div><div class="btns"><button class="btn g" id="ivS">Link teilen</button><button class="btn" id="ivW">Weiterspielen</button></div>`; const pl = () => $('#ivL').innerHTML = online().map((p) => `<span><i style="background:${FARBEN[p.col]}"></i>${esc(p.name)}</span>`).join(''); pl(); panelFn = pl; $('#ivW').onclick = closePanel; $('#ivS').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'HAIN', text: `Komm in meinen Hain! Code: ${NET.code}`, url }); else { await navigator.clipboard.writeText(url); toast('Link kopiert.', 'good'); $('#ivS').textContent = 'Link kopiert'; } } catch (e) { } }; };
   if (NET.mode === 'solo') NET.openRoom(show); else show(true);
 }
-const HILFE = [['Tagsüber', 'stehen die vier Tore offen. Im Hain hackt ihr Holz, brecht Steine, schneidet Fasern und baut Essen an. An der Werkbank entstehen Fackeln, Speere und mehr.'], ['Im Labyrinth', 'zeichnest du automatisch mit. Kleb deine Blätter am Kartentisch ein, dann sehen sie alle. Kisten und Schrott landen im Rucksack und erst im Hain im Lager.'], ['Der Wachturm', 'Ist er gebaut, klettere an der Leiter hinauf. Oben siehst du weit über die Mauern, mit dem Fernrohr auch einzelne Gänge, Freunde und nachts die Lichter der Klirrer.'], ['Der Gong', 'schlägt eine Minute vor Toresschluss. Wer draußen bleibt, ist draußen.'], ['Nachts', 'ist es draußen stockdunkel, nimm Fackeln mit. Mauern verschieben sich, und die Klirrer gehen um. Sie hören dich rennen und sehen dein Licht. Im Efeu mit den hellen Blüten bist du unsichtbar, solange dich keiner hineinschlüpfen sieht. Eine brennende Fackel hält sie auf Abstand.'], ['Fallen', 'Stachelplatten lösen nicht aus, wenn du schleichst, und im Sprint bist du schneller. Pendelklingen brauchen gutes Timing. Helle, gesprungene Platten brechen ein, geh am Rand vorbei. Klingeldraht lockt Klirrer an, du kannst ihn kappen. Klirrer, die dich jagen, laufen selbst in Stacheln und Klingen. Mit Fangeisen von der Werkbank hältst du sie fest.'], ['Spielregeln', 'Zeiten, Klirrer, Fallen, Baukosten und Helfer stellst du beim Anlegen einer Welt frei ein, oder später unter Pause.'], ['Klemmende Tore', 'Ist das eingestellt, schließen die Tore ab einer bestimmten Nacht nicht mehr ganz, und die Klirrer kommen in den Hain. Am Lagerfeuer und mit brennender Fackel halten sie Abstand. Fangeisen könnt ihr dann auch im Hain auslegen.'], ['Das Muster', 'Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Ihr findet sie auf den Stelen, vom Wachturm aus oder wenn eine alte Karte nicht mehr stimmt.'], ['Der Ausbruch', 'Legt die drei Hebel um, findet das letzte Tor in der Außenmauer, gebt das Muster ein und haltet durch, bis es offen ist.']];
+const HILFE = [['Tagsüber', 'stehen die vier Tore offen. Im Hain hackt ihr Holz, brecht Steine, schneidet Fasern und baut Essen an. An der Werkbank entstehen Fackeln, Speere und mehr.'], ['Im Labyrinth', 'zeichnest du automatisch mit. Kleb deine Blätter am Kartentisch ein, dann sehen sie alle. Kisten und Schrott landen im Rucksack und erst im Hain im Lager.'], ['Der Wachturm', 'Ist er gebaut, klettere an der Leiter hinauf. Oben siehst du weit über die Mauern, mit dem Fernrohr auch einzelne Gänge, Freunde und nachts die Lichter der Klirrer.'], ['Der Gong', 'schlägt eine Minute vor Toresschluss. Wer draußen bleibt, ist draußen.'], ['Nachts', 'ist es draußen stockdunkel, nimm Fackeln mit. Mauern verschieben sich, und die Klirrer gehen um. Sie hören dich rennen und sehen dein Licht. Im Efeu mit den hellen Blüten bist du unsichtbar, solange dich keiner hineinschlüpfen sieht. Eine brennende Fackel hält sie auf Abstand.'], ['Fallen', 'Stachelplatten lösen nicht aus, wenn du schleichst, und im Sprint bist du schneller. Pendelklingen brauchen gutes Timing. Helle, gesprungene Platten brechen ein, geh am Rand vorbei. Klingeldraht lockt Klirrer an, du kannst ihn kappen. Klirrer, die dich jagen, laufen selbst in Stacheln und Klingen. Mit Fangeisen von der Werkbank hältst du sie fest.'], ['Spielregeln', 'Zeiten, Klirrer, Fallen, Baukosten und Helfer stellst du beim Anlegen einer Welt frei ein, oder später unter Pause.'], ['Klemmende Tore', 'Ist das eingestellt, schließen die Tore ab einer bestimmten Nacht nicht mehr ganz, und die Klirrer kommen in den Hain. Am Lagerfeuer und mit brennender Fackel halten sie Abstand. Fangeisen könnt ihr dann auch im Hain auslegen.'], ['Verstecke', 'An der Werkbank wählst du ein Laubversteck oder ein Erdloch und stellst es im Hain auf, wo du willst. Im Laub passt einer. Schnüffelt ein Klirrer daran, halte den großen Knopf, bis er weitergeht; das kostet Ausdauer. Im Erdloch ist Platz für zwei, und keiner findet euch. Sieht dich ein Klirrer hineinschlüpfen, zieht er dich heraus. Am Tag kannst du Verstecke wieder abbauen.'], ['Das Muster', 'Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Ihr findet sie auf den Stelen, vom Wachturm aus oder wenn eine alte Karte nicht mehr stimmt.'], ['Der Ausbruch', 'Legt die drei Hebel um, findet das letzte Tor in der Außenmauer, gebt das Muster ein und haltet durch, bis es offen ist.']];
 function panelHelp(back) { openPanel('help', `<h2>So geht’s</h2>${HILFE.map(([a, b]) => `<p><b>${a}</b> ${b}</p>`).join('')}<p><b>Steuerung am Handy</b> Links ziehen: laufen. Weit ziehen: sprinten. Wenig ziehen: schleichen. Rechts wischen: umsehen. Großer Knopf: handeln, gedrückt halten zum Weitermachen.</p><p><b>Am Computer</b> WASD, Umschalt sprintet, C schleicht, Maus schaut, E handelt, Linksklick oder F sticht, Q Fackel, K Kreide, T Fangeisen, M Karte.</p><p>Version ${VERSION}</p>`, () => { if (back) $('#sheet').querySelector('[data-x]').onclick = back; }); }
 function lostPanel(code) { if (panel === 'weg') return; openPanel('weg', `<h2>Verbindung weg</h2><p>Der Raum ${code} antwortet nicht mehr. Du kannst es noch einmal versuchen oder mit deiner Kopie der Welt allein weitermachen.</p><div class="btns"><button class="btn g" id="lR">Neu verbinden</button><button class="btn" id="lA">Allein weiterspielen</button><button class="btn l" id="lQ">Zum Titel</button></div>`, (el) => { el.querySelector('[data-x]').remove(); $('#lR').onclick = () => { $('#lR').textContent = 'Verbinde …'; NET.joinRoom(code, (ok, t) => { if (ok) { panel = null; $('#panel').classList.add('hidden'); } else { $('#lR').textContent = 'Neu verbinden'; toast(t, 'bad'); } }); }; $('#lA').onclick = async () => { const w = JSON.parse(JSON.stringify(W)); NET.leave(); $('#net').textContent = ''; w.id = uid(10); w.code = raumCode(); w.name = (w.name + ' (Kopie)').slice(0, 26); for (const p of Object.values(w.players)) p.on = 0; panel = null; $('#panel').classList.add('hidden'); enterWorld(w, false); saveGame(); }; $('#lQ').onclick = () => { NET.leave(); panel = null; $('#panel').classList.add('hidden'); quitToTitle(); }; }); }
 
@@ -2569,9 +2687,10 @@ function panelSieg() {
 function goalText() {
   const p = P_(CFG.key), out = !inHain(ME.x, ME.z), rem = dayLen() - W.t; if (p.down > 0) return ['Du bist am Boden', online().length > 1 ? 'Jemand muss dir aufhelfen.' : ''];
   if (W.phase === 'ende') return W.final && W.final.open ? ['Das Tor ist offen – raus hier!', W.final.cd ? `Noch ${Math.ceil(W.final.cd)} Sekunden für alle.` : ''] : ['Haltet durch', `Das Tor geht auf: ${Math.floor(100 * Math.min(1, (W.final ? W.final.t : 0) / 50))} %`];
-  if (belagert() && !out) return ['Verteidigt den Hain', `Die Tore klemmen. Am Feuer halten die Klirrer Abstand. Morgen in ${mmss(nightLen() - W.t)}.`];
+  if (belagert() && !out && ME.hidden) return ['Versteckt', `${luftNah() ? 'Halt die Luft an, wenn einer vor dir steht.' : 'Bleib still.'} Morgen in ${mmss(nightLen() - W.t)}.`];
+  if (belagert() && !out) return [W.verst.length ? 'Kämpft oder versteckt euch' : 'Verteidigt den Hain', `Die Tore klemmen. Am Feuer halten die Klirrer Abstand. Morgen in ${mmss(nightLen() - W.t)}.`];
   if (W.phase === 'night') { if (out && belagert()) return ['Bleib am Leben', `Die Tore stehen offen. Morgengrauen in ${mmss(nightLen() - W.t)}.`]; if (out) return ['Bleib am Leben', `Versteck dich im blühenden Efeu. Morgengrauen in ${mmss(nightLen() - W.t)}.`]; if (Object.keys(fresh).length) return ['Karte zusammensetzen', 'Am Kartentisch liegen deine neuen Blätter.']; return ['In Sicherheit', online().length > 1 ? 'Schlafen alle, vergeht die Nacht schneller.' : 'Arbeite weiter oder leg dich schlafen.']; }
-  if (klemmt(W.night + 1) && rem < gongZeit()) return ['Macht euch bereit', 'Heute Nacht kommen die Klirrer in den Hain.'];
+  if (klemmt(W.night + 1) && rem < gongZeit()) return ['Macht euch bereit', 'Heute Nacht kommen die Klirrer in den Hain.' + (W.verst.length ? '' : ' Verstecke baut ihr an der Werkbank.')];
   if (out && rem < gongZeit()) return ['Zurück in den Hain!', ME.home != null ? `Nächstes Tor: etwa ${ME.home} m Weg.` : ''];
   if (Object.keys(fresh).length && !out) return ['Karte zusammensetzen', 'Kleb deine Blätter am Kartentisch ein.'];
   const n = W.known.filter(Boolean).length, h = hebelN(); if (W.day === 1 && !W.stats.cells && !Object.keys(fresh).length) { if (W.stats.wood < 5 && W.store.holz < 6) return ['Hack Holz', 'Tritt an einen Baum und halte den großen Knopf.']; if (p.torch < 2 && !p.w) return ['Rüste dich aus', 'An der Werkbank: eine Fackel oder ein Speer.']; return ['Ins Labyrinth', 'Lauf durch eines der vier Tore. Du kartierst von selbst.']; }
@@ -2589,10 +2708,10 @@ function updateHud(dt) {
   const g = goalText(); HUD.set('#goal', `${g[0]}${g[1] ? `<small>${g[1]}</small>` : ''}`); const out = !inHain(ME.x, ME.z), src = out ? p.bag : W.store, gb = $('#goal').getBoundingClientRect(); $('#res').style.top = gb.bottom + 12 + 'px';
   HUD.set('#res', (out ? `<span class="ttl">${ico('rucksack')} Rucksack ${bagSize(p)}/${bagMax(p)}</span>` : '') + Object.keys(RES).filter((k) => !out || src[k]).map((k) => `<span title="${RES[k]}">${ico(k)}${src[k] || 0}</span>`).join(''));
   HUD.set('#net', NET.mode === 'host' || NET.mode === 'guest' ? `${online().length} Läufer` : NET.mode === 'weg' ? 'Verbindung weg …' : '');
-  HUD.set('#noise', out && (W.phase !== 'day' || W.day > 1) ? (ME.hidden ? 'Versteckt' : ME.noise > 15 ? 'Laut: weithin zu hören' : ME.noise > 6 ? 'Hörbar' : 'Leise') : '');
+  HUD.set('#noise', ME.luft ? 'Luft anhalten …' : (out || belagert()) && (W.phase !== 'day' || W.day > 1) ? (ME.hidden ? 'Versteckt' : ME.noise > 15 ? 'Laut: weithin zu hören' : ME.noise > 6 ? 'Hörbar' : 'Leise') : '');
   // Knöpfe
   const tb = $('#aTorch'); tb.classList.toggle('hidden', !(p.torch || p.burn > 0)); tb.classList.toggle('lit', !!p.lit); HUD.set('#aTorch small', p.burn > 0 ? Math.ceil(p.burn) + 's' : 'x' + p.torch); const hb = $('#aHit'); hb.classList.toggle('hidden', !p.w); HUD.set('#aHit small', String(p.wh));
-  const items = (aufTurm() ? `<button class="ab${ME.zz > 1.2 ? ' lit' : ''}" data-i="rohr" aria-label="Fernrohr">${ico('rohr')}</button>` : '') + (out ? `<button class="ab" data-i="chalk" aria-label="Kreidepfeil">${ico('kreide')}</button>` : '') + (p.band ? `<button class="ab" data-i="band" aria-label="Verband">${ico('verband')}<small>${p.band}</small></button>` : '') + ((out || O().torAb) && p.fang ? `<button class="ab" data-i="fang" aria-label="Fangeisen auslegen">${ico('fang')}<small>${p.fang}</small></button>` : '') + (p.dose ? `<button class="ab" data-i="dose" aria-label="Klapperdose">${ico('dose')}<small>${p.dose}</small></button>` : ''); HUD.set('#aItems', items);
+  const items = (ME.plan ? `<button class="ab" data-i="planx" aria-label="Nicht bauen">${ico('x')}</button>` : '') + (abbauBar() ? `<button class="ab" data-i="abbau" aria-label="Versteck abbauen">${ico('hammer')}</button>` : '') + (aufTurm() ? `<button class="ab${ME.zz > 1.2 ? ' lit' : ''}" data-i="rohr" aria-label="Fernrohr">${ico('rohr')}</button>` : '') + (out ? `<button class="ab" data-i="chalk" aria-label="Kreidepfeil">${ico('kreide')}</button>` : '') + (p.band ? `<button class="ab" data-i="band" aria-label="Verband">${ico('verband')}<small>${p.band}</small></button>` : '') + ((out || O().torAb) && p.fang ? `<button class="ab" data-i="fang" aria-label="Fangeisen auslegen">${ico('fang')}<small>${p.fang}</small></button>` : '') + (p.dose ? `<button class="ab" data-i="dose" aria-label="Klapperdose">${ico('dose')}<small>${p.dose}</small></button>` : ''); HUD.set('#aItems', items);
 }
 // Namen über den Köpfen
 const tags = new Map(); function updateTags() {
@@ -2603,9 +2722,9 @@ const tags = new Map(); function updateTags() {
 // =====================================================================
 //  12  SPIEL – Eingabe, Bewegung, Kamera, Ablauf
 // =====================================================================
-const FIG = new Map(); let schar = null, worldView = null, shake = 0, hurtT = 0, lookIdle = 9, cy = 0, cp = .2, camD = 5, heartT = 0, grolT = 0, chores = 0, stepNo = 0;
+const FIG = new Map(); const hideBg = {}; let schar = null, worldView = null, shake = 0, hurtT = 0, lookIdle = 9, cy = 0, cp = .2, camD = 5, heartT = 0, grolT = 0, chores = 0, stepNo = 0;
 const inp = { jx: 0, jy: 0, jid: null, lid: null, lx: 0, ly: 0, ox: 0, oy: 0, main: false, keys: {}, shot: 0 };
-const myFlags = () => { const p = P_(CFG.key); let f = 0; if (p.lit) f |= F.FACKEL; if (p.w === 'speer') f |= F.SPEER; if (p.w === 'eisen') f |= F.EISEN; if (ME.sneak) f |= F.LEISE; if (ME.hidden) f |= F.VERSTECKT; if (p.down > 0) f |= F.UNTEN; if (ME.sleep) f |= F.SCHLAF; if (ME.pit) f |= F.GRUBE; if (ME.turm && ME.turm.p !== 'runter' && ME.turm.p !== 'sturz') f |= F.TURM; return f; };
+const myFlags = () => { const p = P_(CFG.key); let f = 0; if (p.lit) f |= F.FACKEL; if (p.w === 'speer') f |= F.SPEER; if (p.w === 'eisen') f |= F.EISEN; if (ME.sneak) f |= F.LEISE; if (ME.hidden) f |= F.VERSTECKT; if (ME.luft) f |= F.ATEM; if (p.down > 0) f |= F.UNTEN; if (ME.sleep) f |= F.SCHLAF; if (ME.pit) f |= F.GRUBE; if (ME.turm && ME.turm.p !== 'runter' && ME.turm.p !== 'sturz') f |= F.TURM; return f; };
 
 // ---------- Eingabe ----------
 const joyEl = $('#joy'), knob = $('#knob');
@@ -2634,20 +2753,22 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { delete inp.keys[e.code]; if (e.code === 'KeyE' || e.code === 'Space') inp.main = false; }); addEventListener('blur', () => { inp.keys = {}; inp.main = false; joyEnd(); });
 function doHit() { const p = P_(CFG.key); if (!ME || !p.w || ME.hitT > 0 || p.down > 0 || ME.sleep) return; if (ME.hidden) leaveHide(); ME.hitT = .5; let yaw = ME.yaw, bd = 5; for (const m of MON) { if (m.st === 'tot' || m.st === 'grab') continue; const d = dist2(m.x, m.z, ME.x, ME.z); if (d < bd) { bd = d; yaw = Math.atan2(m.x - ME.x, m.z - ME.z); } } ME.yaw = yaw; SND.play('stich', ME.x, ME.z); setTimeout(() => ME && act({ k: 'hit', yaw }), 150); }
-function useItem(i) { if (!ME || P_(CFG.key).down > 0) return; if (i === 'band') act({ k: 'band' }); if (i === 'rohr') { ME.zz = (ME.zz || 1) > 1.2 ? 1 : 3.2; SND.play('klick'); } if (i === 'fang' && !ME.pit) act({ k: 'fang', x: ME.x + Math.sin(ME.yaw) * 1.1, z: ME.z + Math.cos(ME.yaw) * 1.1, r: ME.yaw }); if (i === 'chalk' && !inHain(ME.x, ME.z)) act({ k: 'chalk', x: ME.x + Math.sin(ME.yaw) * .9, z: ME.z + Math.cos(ME.yaw) * .9, r: ME.yaw }); if (i === 'dose') { let d = 14; while (d > 2 && !losClear(ME.x, ME.z, ME.x + Math.sin(cy) * d, ME.z + Math.cos(cy) * d)) d -= 1; d = Math.max(1.5, d - 1); act({ k: 'dose', x: ME.x + Math.sin(cy) * d, z: ME.z + Math.cos(cy) * d }); } }
+function useItem(i) { if (!ME || P_(CFG.key).down > 0) return; if (i === 'planx') { ME.plan = null; SND.play('klick'); } if (i === 'abbau') abbauen(); if (i === 'band') act({ k: 'band' }); if (i === 'rohr') { ME.zz = (ME.zz || 1) > 1.2 ? 1 : 3.2; SND.play('klick'); } if (i === 'fang' && !ME.pit) act({ k: 'fang', x: ME.x + Math.sin(ME.yaw) * 1.1, z: ME.z + Math.cos(ME.yaw) * 1.1, r: ME.yaw }); if (i === 'chalk' && !inHain(ME.x, ME.z)) act({ k: 'chalk', x: ME.x + Math.sin(ME.yaw) * .9, z: ME.z + Math.cos(ME.yaw) * .9, r: ME.yaw }); if (i === 'dose') { let d = 14; while (d > 2 && !losClear(ME.x, ME.z, ME.x + Math.sin(cy) * d, ME.z + Math.cos(cy) * d)) d -= 1; d = Math.max(1.5, d - 1); act({ k: 'dose', x: ME.x + Math.sin(cy) * d, z: ME.z + Math.cos(cy) * d }); } }
 
 for (const k of ['pointerup', 'touchend', 'click']) addEventListener(k, () => { if (!SND.ctx || SND.ctx.state !== 'running') SND.init(); }, { passive: true });
 
 // ---------- Was kann ich hier tun? ----------
-function leaveHide() { if (!ME.hidden) return; const n = ME.hidden; ME.hidden = null; ME.hin = 0; ME.x = n.x - DX[n.d] * 1.3; ME.z = n.z - DZ[n.d] * 1.3; SND.play('rupf', ME.x, ME.z); }
+function leaveHide() { if (!ME.hidden) return; const n = ME.hidden; ME.hidden = null; ME.hin = 0; ME.luft = 0; if (n.v) { verstRaus(n.v); SND.play('rupf', ME.x, ME.z); return; } ME.x = n.x - DX[n.d] * 1.3; ME.z = n.z - DZ[n.d] * 1.3; SND.play('rupf', ME.x, ME.z); }
 function findAct() {
-  const p = P_(CFG.key); if (p.down > 0) return null; if (ME.sleep) return { id: 'wach', l: 'Aufstehen', ic: 'bett', tap: () => { ME.sleep = null; } }; if (ME.turm) return aufTurm() ? { id: 'runter', l: 'Runterklettern', ic: 'lauf', tap: runterklettern } : null; if (ME.pit) return ME.y < -GT + .1 ? { id: 'klettern', l: 'Herausklettern', ic: 'lauf', dur: 2.2, a: 7, go: () => ausGrube(cy) } : null; if (ME.hidden) return { id: 'raus', l: 'Rauskommen', ic: 'efeu', tap: leaveHide };
+  const p = P_(CFG.key); if (p.down > 0) return null; if (ME.sleep) return { id: 'wach', l: 'Aufstehen', ic: 'bett', tap: () => { ME.sleep = null; } }; if (ME.turm) return aufTurm() ? { id: 'runter', l: 'Runterklettern', ic: 'lauf', tap: runterklettern } : null; if (ME.pit) return ME.y < -GT + .1 ? { id: 'klettern', l: 'Herausklettern', ic: 'lauf', dur: 2.2, a: 7, go: () => ausGrube(cy) } : null; if (ME.hidden && luftNah()) return { id: 'luft', l: 'Luft anhalten', ic: 'luft', dur: 1e9, a: 4, ring: () => clamp(ME.stam / ME.stMax, 0, 1), go() { } }; if (ME.hidden) return { id: 'raus', l: 'Rauskommen', ic: ME.hidden.v ? verstDef(ME.hidden.v.k).ic : 'efeu', tap: leaveHide };
+  if (ME.plan) return planAct();
   let best = null, bs = 1e9; const t = (d, o, pr = 0) => { const s = d - pr - (curAct && curAct.id === o.id ? (inp.main ? 2 : .35) : 0); if (s < bs) { bs = s; best = o; } }, ang = (x, z) => .7 * (1 - Math.cos(angDiff(ME.yaw, Math.atan2(x - ME.x, z - ME.z))));
   for (const [k, r] of RT) if (k !== CFG.key && r.fl & F.UNTEN && !r.bot) { const d = dist2(r.x, r.z, ME.x, ME.z); if (d < 2.9) t(d, { id: 'hilf' + k, l: 'Aufhelfen', ic: 'hilfe', dur: 2.4, a: 2, go: () => act({ k: 'revive', key: k }) }, 5); }
   for (const [k, r] of RT) if (k !== CFG.key && r.fl & F.GRUBE && !(r.fl & F.UNTEN)) { const d = dist2(r.x, r.z, ME.x, ME.z); if (d < 3.4) t(d, { id: 'zieh' + k, l: 'Hochziehen', ic: 'hilfe', dur: .8, a: 2, go: () => act({ k: 'zieh', key: k }) }, 4); }
   for (const l of lootList()) { const d = dist2(l.x, l.z, ME.x, ME.z); if (d < 2.4) t(d, { id: l.id, l: l.k === 'kiste' ? 'Kiste öffnen' : l.k === 'beutel' ? 'Rucksack aufheben' : 'Metall nehmen', ic: l.k === 'kiste' ? 'kiste' : l.k === 'beutel' ? 'rucksack' : 'metall', dur: l.k === 'kiste' ? .8 : .35, a: 2, go: () => act({ k: 'loot', id: l.id }) }, 1); }
   for (const e of W.eisen || []) { const d = dist2(e.x, e.z, ME.x, ME.z); if (d < 1.7) t(d, { id: e.id, l: 'Fangeisen aufheben', ic: 'fang', dur: .6, a: 2, go: () => act({ k: 'fangweg', id: e.id }) }, -.4); }
   if (inHain(ME.x, ME.z)) {
+    for (const v of W.verst) { const d = dist2(v.x, v.z, ME.x, ME.z), R = verstDef(v.k).r; if (d < R + 1.3) t(d - R + ang(v.x, v.z), { id: v.id, l: verstVoll(v) ? 'Besetzt' : 'Verstecken', ic: verstDef(v.k).ic, tap: () => verstRein(v) }, belagert() ? 2 : 0); }
     for (const n of NODES) { const d = dist2(n.x, n.z, ME.x, ME.z); if (d < n.def.reach && nodeHp(n) > 0) t(d - n.def.r + ang(n.x, n.z), { id: n.id, l: n.def.n, ic: n.def.ic, rep: n.def.hp > 1 ? .62 : .75, at: n.def.hp > 1 ? .3 : .7, a: n.k === 'baum' ? 1 : n.k === 'fels' ? 10 : 2, face: n, go: () => act({ k: 'node', id: n.id }) }); }
     BEETE.forEach((b, i) => { if (i > 3 && !bauFertig('garten')) return; const d = Math.max(Math.abs(b.x - ME.x) - 1.9, Math.abs(b.z - ME.z) - 1.05, 0); if (d > 1.5) return; const q = W.beds[i], st = !q[0] ? ['Rüben säen', 'saat'] : q[1] >= 1 ? ['Ernten', 'essen'] : !q[2] ? ['Gießen', 'wasser'] : null; if (st) t(d + ang(b.x, b.z), { id: 'bed' + i + st[1], l: st[0], ic: st[1], dur: .7, a: 2, face: b, go: () => act({ k: 'bed', i }) }); });
     if (bauFertig('turm')) { const [lx, lz] = turmPos(0, 3.1), d = dist2(lx, lz, ME.x, ME.z); if (d < 2.3) t(d - .6, { id: 'turm', l: 'Auf den Turm klettern', ic: 'turm', tap: klettern }); }
@@ -2666,7 +2787,7 @@ const ring = $('#aMain circle'); let curAct = null, actProg = 0, actFired = fals
 function stepAct(dt) {
   const prev = curAct; curAct = panel ? null : findAct(); if ((prev && prev.id) !== (curAct && curAct.id)) { actProg = 0; actFired = false; } const A = curAct, b = $('#aMain'); b.classList.toggle('off', !A); HUD.set('#aMainL', A ? A.l : ''); const ic = A ? A.ic : 'hand'; if (b._ic !== ic) { b._ic = ic; b.querySelector('use').setAttribute('href', '#i-' + ic); } let want = 0, pr = 0;
   if (A && A.tap) { if (inp.tap) { inp.main = false; A.tap(); } }
-  else if (A && inp.main && !(ME.hitT > 0)) { want = A.a; actProg += dt; if (A.face && ME.speed < .3) ME.yaw = dampA(ME.yaw, Math.atan2(A.face.x - ME.x, A.face.z - ME.z), 12, dt); if (A.rep) { if (!actFired && actProg >= A.at) { actFired = true; A.go(); } if (actProg >= A.rep) { actProg -= A.rep; actFired = false; } } else { pr = actProg / A.dur; if (actProg >= A.dur) { actProg = 0; inp.main = false; A.go(); } } } else { actProg = 0; actFired = false; }
+  else if (A && inp.main && !(ME.hitT > 0)) { want = A.a; actProg += dt; if (A.face && ME.speed < .3) ME.yaw = dampA(ME.yaw, Math.atan2(A.face.x - ME.x, A.face.z - ME.z), 12, dt); if (A.rep) { if (!actFired && actProg >= A.at) { actFired = true; A.go(); } if (actProg >= A.rep) { actProg -= A.rep; actFired = false; } } else { pr = A.ring ? A.ring() : actProg / A.dur; if (actProg >= A.dur) { actProg = 0; inp.main = false; A.go(); } } } else { actProg = 0; actFired = false; }
   inp.tap = false; ring.setAttribute('stroke-dasharray', `${clamp(pr, 0, 1) * 100} 100`); return want;
 }
 
@@ -2675,9 +2796,10 @@ function stepMe(dt) {
   const p = P_(CFG.key), K_ = inp.keys; let jx = inp.jx, jy = inp.jy; const kx = (K_.KeyD || K_.ArrowRight ? 1 : 0) - (K_.KeyA || K_.ArrowLeft ? 1 : 0), ky = (K_.KeyW || K_.ArrowUp ? 1 : 0) - (K_.KeyS || K_.ArrowDown ? 1 : 0);
   if (kx || ky) { const l = Math.hypot(kx, ky), m = K_.ShiftLeft || K_.ShiftRight ? 1.4 : K_.KeyC || K_.ControlLeft ? .45 : 1; jx = kx / l * m; jy = ky / l * m; } if (panel) jx = jy = 0;
   let mag = Math.hypot(jx, jy); ME.hitT = Math.max(0, (ME.hitT || 0) - dt); const kraft = O().ausdauer >= 400 ? 1e9 : O().ausdauer / 100; ME.stMax = 100 * (p.shoes ? 1.45 : 1) * (p.rest ? 1.2 : 1) * (p.hun < 18 ? .55 : 1); if (ME.stam == null) ME.stam = ME.stMax;
-  const a = stepAct(dt); const busy = (a && mag < .3) || p.down > 0; if (p.down > 0) { ME.hidden = ME.sleep = null; mag = 0; } if (ME.sleep) { if (mag > .7 || W.phase !== 'night' || belagert()) ME.sleep = null; mag = 0; } if (ME.hidden) { if (mag > .75) leaveHide(); else mag = 0; if (ME.hidden && !niches.includes(ME.hidden)) ME.hidden = null; }
+  const a = stepAct(dt); const busy = (a && mag < .3) || p.down > 0; if (p.down > 0) { ME.hidden = ME.sleep = null; mag = 0; } if (ME.sleep) { if (mag > .7 || W.phase !== 'night' || belagert()) ME.sleep = null; mag = 0; } if (ME.hidden) { if (mag > .75) leaveHide(); else mag = 0; if (ME.hidden && (ME.hidden.v ? !verstWeiter() : !niches.includes(ME.hidden))) { if (ME.hidden.v) leaveHide(); ME.hidden = null; } }
+  ME.luft = ME.hidden && inp.main && !ME.tired && ME.stam > 0 && luftNah() ? 1 : 0; if (ME.luft) { ME.stam -= dt * 17 / Math.max(1, kraft); if (ME.stam <= 0) { ME.tired = 1; ME.luft = 0; } }
   if (ME.pit) mag = Math.min(mag, .5); if (ME.turm) mag = 0;
-  let sp = 0; ME.sneak = mag > .08 && mag < .55 ? 1 : 0; if (mag > .08 && !busy) { if (mag > 1.2 && !ME.tired && ME.stam > 0) { sp = 7.3; ME.stam -= dt * 10.5 / kraft; if (ME.stam <= 0) ME.tired = 1; } else sp = mag < .55 ? 1.9 : lerp(3.6, 4.8, smooth(.55, .95, mag)); } if (sp < 7) ME.stam = Math.min(ME.stMax, ME.stam + dt * (sp > 3 ? 7 : 15)); if (ME.stam > 24) ME.tired = 0;
+  let sp = 0; ME.sneak = mag > .08 && mag < .55 ? 1 : 0; if (mag > .08 && !busy) { if (mag > 1.2 && !ME.tired && ME.stam > 0) { sp = 7.3; ME.stam -= dt * 10.5 / kraft; if (ME.stam <= 0) ME.tired = 1; } else sp = mag < .55 ? 1.9 : lerp(3.6, 4.8, smooth(.55, .95, mag)); } if (sp < 7 && !ME.luft) ME.stam = Math.min(ME.stMax, ME.stam + dt * (sp > 3 ? 7 : 15)); if (ME.stam > 24) ME.tired = 0;
   const fx_ = Math.sin(cy), fz = Math.cos(cy), l = mag || 1; let vx = 0, vz = 0; if (sp) { vx = (fx_ * jy - fz * jx) / l * sp; vz = (fz * jy + fx_ * jx) / l * sp; } ME.vx = damp(ME.vx || 0, vx, sp ? 13 : 18, dt); ME.vz = damp(ME.vz || 0, vz, sp ? 13 : 18, dt);
   const ox = ME.x, oz = ME.z; ME.x += ME.vx * dt; ME.z += ME.vz * dt;
   if (ME.hidden) { ME.x = damp(ME.x, ME.hidden.x, 9, dt); ME.z = damp(ME.z, ME.hidden.z, 9, dt); ME.yaw = dampA(ME.yaw, ME.hidden.ry, 9, dt); ME.vx = ME.vz = 0; } else if (ME.sleep) { ME.x = damp(ME.x, ME.sleep.x, 6, dt); ME.z = damp(ME.z, ME.sleep.z, 6, dt); ME.yaw = dampA(ME.yaw, ME.sleep.r || 0, 8, dt); } else if (ME.turm) { /* stepTurm setzt die Position */ } else if (ME.pit) { /* Grube begrenzt die Bewegung in stepFallMe */ } else if (!(p.esc && (W.phase === 'ende' || W.won))) { collide(ME, .42); if (!inGrid(cellOf(ME.x), cellOf(ME.z))) { const q = GEO.exit, e = edgePos(q.e), o = (ME.x - e.x) * DX[q.d] + (ME.z - e.z) * DZ[q.d]; if (exitOpen > .5 && o > 2.2 && !ME.freiT) { ME.freiT = 1; act({ k: 'frei' }); } else if (W.phase !== 'ende' && !W.won && !(ME.verT > U.time.value)) { ME.verT = U.time.value + 2; act({ k: 'verirrt' }); } } } else { const e = edgePos(GEO.exit.e), d = GEO.exit.d; ME.x = clamp(ME.x, e.x - (DX[d] ? 18 : 3), e.x + (DX[d] ? 18 : 3)); ME.z = clamp(ME.z, e.z - (DZ[d] ? 18 : 3), e.z + (DZ[d] ? 18 : 3)); }
@@ -2698,8 +2820,8 @@ const cLook = new V3(), cPos = new V3();
 function stepCam(dt) {
   stepFov(); if (aufTurm()) return turmCam();
   if (ME.pit) { const s = Math.sin(cy), c = Math.cos(cy); const k = clamp(-ME.y / GT, 0, 1); let b = lerp(2.4, 1.55, k); while (b > .3 && pointSolid(ME.x - s * b, ME.z - c * b, .42)) b -= .15; camera.position.set(ME.x - s * b, lerp(2.2, 2.9, k), ME.z - c * b); camera.lookAt(ME.x + s * .25, ME.y + 1.1, ME.z + c * .25); camD = b; ME.ph = 1.6; return; }
-  const ego = (ME.hidden || CFG.ego) && !ME.sleep && !(P_(CFG.key).down > 0), down = P_(CFG.key).down > 0, ph = down || ME.sleep ? .6 : ME.hidden ? 1.15 : ME.sneak ? 1.35 : 1.62; ME.ph = damp(ME.ph || 1.6, ph, 8, dt); const cc = Math.cos(cp), dx = Math.sin(cy) * cc, dy = -Math.sin(cp), dz = Math.cos(cy) * cc;
-  if (ego) { const hn = ME.hidden; if (hn) { if (!ME.hin) { ME.hin = 1; cy = hn.ry; cp = .04; } const o = .55; camera.position.set(ME.x + Math.sin(hn.ry) * o, ME.ph + .12, ME.z + Math.cos(hn.ry) * o); camD = .3; } const b = Math.sin((FIG.get(CFG.key) || { ph: 0 }).ph * 1) * .03 * clamp(ME.speed / 5, 0, 1); if (!hn) camera.position.set(ME.x + Math.sin(ME.yaw) * .12, ME.ph + .1 + b, ME.z + Math.cos(ME.yaw) * .12); camD = .3; }
+  const ego = (ME.hidden || CFG.ego) && !ME.sleep && !(P_(CFG.key).down > 0), down = P_(CFG.key).down > 0, ph = down || ME.sleep ? .6 : ME.hidden ? ME.hidden.h || 1.15 : ME.sneak ? 1.35 : 1.62; ME.ph = damp(ME.ph || 1.6, ph, 8, dt); const cc = Math.cos(cp), dx = Math.sin(cy) * cc, dy = -Math.sin(cp), dz = Math.cos(cy) * cc;
+  if (ego) { const hn = ME.hidden; if (hn) { if (!ME.hin) { ME.hin = 1; cy = hn.ry; cp = .04; } const o = hn.v ? .75 : .55, w = hn.v ? cy : hn.ry; camera.position.set(ME.x + Math.sin(w) * o, ME.ph + .12, ME.z + Math.cos(w) * o); camD = .3; } const b = Math.sin((FIG.get(CFG.key) || { ph: 0 }).ph * 1) * .03 * clamp(ME.speed / 5, 0, 1); if (!hn) camera.position.set(ME.x + Math.sin(ME.yaw) * .12, ME.ph + .1 + b, ME.z + Math.cos(ME.yaw) * .12); camD = .3; }
   else { ME.hin = 0;
     const want = ME.sleep || down ? 5 : PORTRAIT ? 5.1 : 4.6, rx = -Math.cos(cy), rz = Math.sin(cy), so = ME.hidden ? 0 : .42; let px = ME.x, pz = ME.z; if (so && !pointSolid(px + rx * so, pz + rz * so, .3)) { px += rx * so; pz += rz * so; }
     let d = .1; for (; d < want; d += .12) if (pointSolid(px - dx * d, pz - dz * d, .42) || ME.ph - dy * d + (ME.y || 0) < .22 || camCol(px - dx * d, pz - dz * d)) break; d = Math.max(.06, Math.min(d - .1, want)); camD = d < camD ? d : damp(camD, d, 4, dt); /* nie durch die Wand: sofort heran, langsam zurück */ camera.position.set(px - dx * camD, Math.max(.2, ME.ph - dy * camD + .12 + (ME.y || 0)), pz - dz * camD);
@@ -2737,6 +2859,9 @@ function onFx(k, d) {
     case 'morgen': grolT = 8; ME.sleep = null; SND.play('gong', null, null, .5); banner('Tag ' + d.d, 'Die Tore öffnen sich.'); saveSoon(); break;
     case 'schrei': SND.play('schrei', d.x, d.z); break; case 'drohen': SND.play('tick', d.x, d.z, 3); break; case 'biss': SND.play('biss', d.x, d.z); break;
     case 'aua': SND.play('aua'); hurtT = 1; shake = 1.1; $('#dirH i').style.transform = `rotate(${-angDiff(cy, Math.atan2(d.x - ME.x, d.z - ME.z))}rad) translateY(-84px)`; $('#dirH i').style.opacity = 1; setTimeout(() => $('#dirH i').style.opacity = 0, 600); break;
+    case 'verst': { const v = verstDef(d.v); SND.play('fertig', d.x, d.z); puff(d.x, .6, d.z, 18, 'staub', 2.4); const p = P_(d.by); toast(d.by === CFG.key ? `${v.n} steht.` : `${p ? p.name : 'Jemand'} hat ein ${v.n} gebaut.`, 'good'); break; }
+    case 'verstweg': SND.play('rupf', d.x, d.z); puff(d.x, .5, d.z, 12, 'staub', 2); for (const k in d.g) bump(k); break;
+    case 'schnuff': SND.play('tick', ME.x, ME.z, 1.2); if (!ME.luft) toast('Einer schnüffelt! Luft anhalten!', 'bad'); break;
     case 'raus': if (ME.hidden) { leaveHide(); toast('Er hat dich gefunden!', 'bad'); } break;
     case 'unten': if (d.key === CFG.key) { banner('Am Boden', d.help ? 'Ruf um Hilfe. Deine Freunde können dir aufhelfen.' : 'Dir wird schwarz vor Augen.'); if (!d.help) setTimeout(() => fade(true), 900); } else toast(`${d.n} liegt am Boden und braucht Hilfe!`, 'bad'); break;
     case 'stachel': { const f = FALLEN.find((q) => q.id === d.id); if (f) { f.tt = 0; f.hit = f.zack = 0; SND.play('klick', f.x, f.z); } break; }
@@ -2762,17 +2887,17 @@ let saveSoonT = 0; const saveSoon = () => saveSoonT = 1.5;
 function syncWorld() {
   for (const n of NODES) { const h = nodeHp(n); if (n.v !== h) { const was = n.v; n.v = h; showNode(n, h, was == null ? 0 : was); } }
   for (const b of BAUTEN) showBau(b.id, bauTeil(b.id)); W.beds.forEach((b, i) => showBeet(i, b)); const ll = lootList(), k = ll.map((l) => l.id).join(); if (syncWorld.l !== k) { syncWorld.l = k; syncLoot(ll); } const ck = W.chalk.length + ':' + (W.chalk.at(-1) || ''); if (syncWorld.c !== ck) { syncWorld.c = ck; syncChalk(W.chalk); }
-  const ek = (W.eisen || []).map((e) => e.id).join(); if (syncWorld.e !== ek) { syncWorld.e = ek; syncEisen(); }
+  const ek = (W.eisen || []).map((e) => e.id).join(); if (syncWorld.e !== ek) { syncWorld.e = ek; syncEisen(); } const vk = (W.verst || []).map((v) => v.id).join(); if (syncWorld.v !== vk) { syncWorld.v = vk; syncVerst(); }
   for (const o of poiObj) { const on = !!W.read['p' + o.s]; if (o.on !== on) { o.on = on; if (o.arm) o.armT = on ? 1.05 : -1.05; o.gl.material.color.set(on ? 0xffc060 : 0x7fd0ff); o.beam.visible = !on; for (const f of o.faces || []) f.material.opacity = on ? 1 : .22; } }
 }
-function resetSync() { for (const n of NODES) n.v = null; syncWorld.l = syncWorld.c = syncWorld.e = null; for (const o of eisenVis.values()) worldG.remove(o); eisenVis.clear(); for (const m of lootVis.values()) worldG.remove(m); lootVis.clear(); for (const o of poiObj) o.on = null; for (const k in bautVis) bautVis[k].f = -1; for (const v of beetVis) v.st = '?'; chalkMesh = null; }
+function resetSync() { for (const n of NODES) n.v = null; syncWorld.l = syncWorld.c = syncWorld.e = syncWorld.v = null; verstLeeren(); for (const o of eisenVis.values()) worldG.remove(o); eisenVis.clear(); for (const m of lootVis.values()) worldG.remove(m); lootVis.clear(); for (const o of poiObj) o.on = null; for (const k in bautVis) bautVis[k].f = -1; for (const v of beetVis) v.st = '?'; chalkMesh = null; }
 
 // ---------- Figuren aller Spieler ----------
 function stepFigs(dt) {
   for (const [k, r] of RT) { const p = P_(k) || BOTS[k]; if (!p) continue; let f = FIG.get(k); const key = p.col + ':' + p.look; if (f && f.key !== key) { f.dispose(); FIG.delete(k); f = null; } if (!f) { f = new Figur(FARBEN[p.col], p.look); f.key = key; f.onStep = (sp) => SND.play('schritt', f.x, f.z, sp > 5.5 ? 1.5 : sp < 2.4 ? .35 : 1); FIG.set(k, f); }
     const me = k === CFG.key; if (me) { r.vx2 = r.x; r.vz2 = r.z; } else { if (r.px == null || dist2(r.px, r.pz, r.x, r.z) > 9) { r.px = r.x; r.pz = r.z; r.py = r.yaw; } const q = NET.mode === 'solo' || r.bot && isHost ? 30 : 11; r.px = damp(r.px, r.x, q, dt); r.pz = damp(r.pz, r.z, q, dt); r.py = dampA(r.py, r.yaw, 12, dt); if (!r.bot || NET.mode === 'guest') { r.vx = r.px; r.vz = r.pz; } }
     const fl = r.fl; f.update(dt, { x: me ? r.x : r.px, z: me ? r.z : r.pz, yaw: me ? r.yaw : r.py, y: me ? r.y || 0 : fl & F.GRUBE ? -GT + .02 : (r.yy = clamp((r.yy || 0) + (fl & F.TURM ? 1 : -1.6) * dt * TURM_H / TURM_T, 0, TURM_H + .15)), sanft: !me && !r.yy, speed: me ? r.speed : r.sp || 0, a: r.a, torch: fl & F.FACKEL, weapon: fl & F.EISEN ? 'eisen' : fl & F.SPEER ? 'speer' : null, sneak: fl & F.LEISE });
-    f.root.visible = !(me && (camD < .75)); if (me && camD < .75) f.hl.visible = f.hr.visible = false; if (fl & F.FACKEL && !(fl & (F.UNTEN | F.SCHLAF))) lightSrc.push({ x: f.torchPos.x, y: f.torchPos.y + .35, z: f.torchPos.z, col: 0xff9a48, int: lerp(7, 52, ENV.night), r: lerp(19, 27, ENV.night) });
+    f.root.visible = !(me && (camD < .75)); if (me && camD < .75) f.hl.visible = f.hr.visible = false; if (!me && fl & F.VERSTECKT && verstBei(r.x, r.z, 1.3)) f.root.visible = false; if (fl & F.FACKEL && !(fl & (F.UNTEN | F.SCHLAF))) lightSrc.push({ x: f.torchPos.x, y: f.torchPos.y + .35, z: f.torchPos.z, col: 0xff9a48, int: lerp(7, 52, ENV.night), r: lerp(19, 27, ENV.night) });
   }
   for (const [k, f] of FIG) if (!RT.has(k)) { f.dispose(); FIG.delete(k); }
 }
@@ -2784,7 +2909,7 @@ function worldLights() {
 
 // ---------- Welt betreten und verlassen ----------
 function showHud(on) { $('#hud').classList.toggle('hidden', !on); $('#title').classList.toggle('hidden', on); }
-function loadWorld(w) { w.fallen ||= {}; w.eisen ||= []; w.opts = normOpts(w.opts); W = w; if (!GEO || GEO.seed !== w.seed) buildWorld(w.seed); else GEO.seed = w.seed; W = w; computeWalls(GEO, W.shifts, W.phase === 'night'); resetSync(); snapWalls(); lootCache.key = ''; pergTex && 0; syncWorld(); }
+function loadWorld(w) { w.fallen ||= {}; w.eisen ||= []; w.verst ||= []; w.opts = normOpts(w.opts); W = w; if (!GEO || GEO.seed !== w.seed) buildWorld(w.seed); else GEO.seed = w.seed; W = w; computeWalls(GEO, W.shifts, W.phase === 'night'); resetSync(); snapWalls(); lootCache.key = ''; pergTex && 0; syncWorld(); }
 function enterWorld(w, guest, neu) {
   if (!guest && NET.mode !== 'solo') NET.leave(); isHost = !guest; if (panel) { panel = null; $('#panel').classList.add('hidden'); } titleOn = false; paused = false; w = guest ? w : JSON.parse(JSON.stringify(w)); delete w.title; MON = []; lures = []; RT.clear(); for (const f of FIG.values()) f.dispose(); FIG.clear(); schar.clear(); HUD.last = {};
   loadWorld(w); let p; if (guest) { p = P_(CFG.key); if (ME && ME.gast === NET.code && !inHain(ME.x, ME.z)) { p.x = ME.x; p.z = ME.z; } } else { let zurueck = false; for (const q of Object.values(W.players)) { q.on = 0; if (W.won || q.esc || ausserhalb(q.x, q.z)) { if (q.key === CFG.key) zurueck = true; heimholen(q); } } if (zurueck) setTimeout(() => toast(W.gone ? 'Den Ausbruch hast du geschafft. Du bist zurück im Hain.' : 'Du bist zurück im Hain.', 'good'), 900); p = ensurePlayer(CFG.key, { name: CFG.name || 'Läufer', col: CFG.col, look: CFG.look }); if (p.down > 0) p.down = 0; if (W.phase === 'ende') { W.phase = 'day'; W.t = dayLen() * .35; W.final = null; worldChanged(true); } if (W.won) { W.won = 0; W.gone = 1; } W.skip = 0; }
@@ -2810,11 +2935,11 @@ function step(dt) {
     freshT += dt; if (freshT > 8 && freshSent !== freshN) { freshT = 0; freshSent = freshN; act({ k: 'fresh', d: fresh }); } saveT += dt; if (saveSoonT > 0) { saveSoonT -= dt; if (saveSoonT <= 0) saveGame(); } if (saveT > 25) saveGame();
     if (panelFn && stepNo % 20 === 0 && panel !== 'map') panelFn();
     let dn = 99; for (const m of MON) if (m.st === 'jagd' || m.st === 'ziel' || m.st === 'biss' || (ME.hidden && m.st !== 'schlaf' && m.st !== 'tot')) dn = Math.min(dn, dist2(m.x, m.z, ME.x, ME.z)); heartT -= dt; if (dn < 24 && heartT <= 0 && (belagert() || !inHain(ME.x, ME.z))) { heartT = lerp(.55, 1.2, dn / 24); SND.play('herz', null, null, lerp(1, .35, dn / 24)); }
-    hurtT = Math.max(0, hurtT - dt * 1.4); const lp = P_(CFG.key).hp; $('#hurt').style.opacity = Math.max(hurtT, lp < 30 ? .3 + Math.sin(U.time.value * 4) * .1 : 0); $('#hide').style.opacity = ME.hidden ? 1 : 0;
+    hurtT = Math.max(0, hurtT - dt * 1.4); const lp = P_(CFG.key).hp; $('#hurt').style.opacity = Math.max(hurtT, lp < 30 ? .3 + Math.sin(U.time.value * 4) * .1 : 0); { const h = $('#hide'), b = ME.hidden && (ME.hidden.v && ME.hidden.v.k === 'loch' ? 'loch' : 'efeu'); if (b && h._b !== b) { h._b = b; h.style.backgroundImage = hideBg[b]; } h.style.opacity = ME.hidden ? 1 : 0; h.classList.toggle('luft', !!ME.luft); } for (const [id, g] of verstVis) g.visible = !(ME.hidden && ME.hidden.v && ME.hidden.v.id === id);
   }
   if (stepWalls(dt)) { if (ME) shake = Math.max(shake, inHain(ME.x, ME.z) ? .05 : .22); } updateGates(); if (gong) { const u = gong.userData; if (u.s > .01) { u.s *= 1 - dt * .55; gong.rotation.x = Math.sin(U.time.value * 5) * u.s * .16; } }
   if (worldView == null || stepNo % 9 === 0) { worldView = 1; syncWorld(); }
-  stepFigs(dt); schar.update(dt, MON, U.time.value); worldLights(); const fp = ME || camera.position; placeLights(fp.x, fp.z); stepParts(dt); stepFalling(dt); stepShiftGlow(dt); stepEisenZu(dt); cullWorld(camera.position.x, camera.position.z);
+  stepPlan(); stepFigs(dt); schar.update(dt, MON, U.time.value); worldLights(); const fp = ME || camera.position; placeLights(fp.x, fp.z); stepParts(dt); stepFalling(dt); stepShiftGlow(dt); stepEisenZu(dt); cullWorld(camera.position.x, camera.position.z);
   if (Math.random() < dt * 5) { const f = ORTE.feuer; puff(f.x + (Math.random() - .5) * .4, 1, f.z, 1, 'glut'); if (Math.random() < .5) puff(f.x, 1.8, f.z, 1, 'rauch'); }
   SND.lx = camera.position.x; SND.lz = camera.position.z; SND.ly = cy; grolT = Math.max(0, grolT - dt); const out = ME && !inHain(ME.x, ME.z) ? 1 : 0; SND.amb(dt, ENV.night, Math.min(1, grolT / 2) * (out ? 1 : .6), ME && near(ORTE.feuer.x, ORTE.feuer.z) < 12 ? 1 - near(ORTE.feuer.x, ORTE.feuer.z) / 12 : 0, out); adaptQuality(real);
 }
@@ -2832,12 +2957,12 @@ let wake = null; async function lockScreen() { try { wake = await navigator.wake
 (async function start() {
   const bar = $('#loading u'), tick = (p) => new Promise((r) => { bar.style.width = p + '%'; setTimeout(r, 16); });
   try {
-    await tick(8); await DB.open(); try { await Promise.race([Promise.all([document.fonts.load('700 20px "Grenze Gotisch"'), document.fonts.load('600 20px Grenze')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { } await tick(15); initMaterials(); $('#hide').style.backgroundImage = `url(${hideFrame()})`; await tick(45); await loadNature(); await tick(65); setQuality(CFG.q); schar = new KlirrerSchar(); await titleWorld(); await tick(90); resize(); step(.016); const vor = schar.make(); renderer.compile(scene, camera); scene.remove(vor.g); draw(); await tick(100);
+    await tick(8); await DB.open(); try { await Promise.race([Promise.all([document.fonts.load('700 20px "Grenze Gotisch"'), document.fonts.load('600 20px Grenze')]), new Promise((r) => setTimeout(r, 1500))]); } catch (e) { } await tick(15); initMaterials(); hideBg.efeu = `url(${hideFrame()})`; hideBg.loch = `url(${lochFrame()})`; await tick(45); await loadNature(); await tick(65); setQuality(CFG.q); schar = new KlirrerSchar(); await titleWorld(); await tick(90); resize(); step(.016); const vor = schar.make(); renderer.compile(scene, camera); scene.remove(vor.g); draw(); await tick(100);
     $('#loading').style.opacity = 0; setTimeout(() => $('#loading').remove(), 800); last = performance.now(); requestAnimationFrame(frame); await showMenu(); const m = /raum=([A-Za-z]{5})/.exec(location.hash); if (m) panelJoin(m[1].toUpperCase());
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   } catch (e) { console.error(e); $('#loading span').textContent = 'Das hat nicht geklappt: ' + (e.message || e) + ' – bitte Seite neu laden.'; }
 })();
-if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, FALLEN: () => FALLEN, normOpts, klettern, runterklettern, aufTurm, TURM_H, turmPos, setzeRegeln, belagert, klemmt, bauC, klirrerZahl, panelRegeln, panelNew, torSoll, klingeX, fallOffen, U, P_, hurt, fresh: () => fresh, table: () => table, SID, panelMap, panelCraft, panelTor, panelPause, THREE, mats: () => ({ matPanel, matStone }), gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
+if (DEBUG) window.HAIN = { get W() { return W; }, get ME() { return ME; }, get MON() { return MON; }, get GEO() { return GEO; }, RT, NET, NODES: () => NODES, act, step, draw, enterWorld, newWorld, CFG, inp, saveGame, DB, niches: () => niches, set manual(v) { manual = v; last = performance.now(); }, cam(a, b) { if (a != null) cy = a; if (b != null) cp = b; }, renderer, scene, camera, Q, setQuality, titleWorld, cellC, cellOf, distField, nightfall, dawn, addMon, findAct, poi: () => poiObj, exit: () => exitMesh, lootList, computeWalls, wallTo, wallH, edgeSolid, edgeAt, EK, BEETE, ORTE, BAUTEN, FALLEN: () => FALLEN, normOpts, useItem, planStart, verstPlatz, verstBei, luftNah, verstVis, leaveHide, klettern, runterklettern, aufTurm, TURM_H, turmPos, setzeRegeln, belagert, klemmt, bauC, klirrerZahl, panelRegeln, panelNew, torSoll, klingeX, fallOffen, U, P_, hurt, fresh: () => fresh, table: () => table, SID, panelMap, panelCraft, panelTor, panelPause, THREE, mats: () => ({ matPanel, matStone }), gate: () => gateOpen, exitO: () => exitOpen, losClear, FIG, collide, pointSolid };
 
 </script>
 </body>
