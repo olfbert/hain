@@ -23,6 +23,14 @@ window.vollHoehe = function () {
   document.documentElement.style.setProperty('--H', h + 'px'); return h;
 };
 vollHoehe();
+// Startet das Spiel nicht, steht der Grund auf dem Ladebildschirm statt eines ewigen Balkens
+window.ladeFehler = function (t) { var e = document.querySelector('#loading span'); if (e) e.textContent = t; };
+addEventListener('error', function (e) {
+  var m = (e && e.message) || '';
+  if (/webgl/i.test(m)) ladeFehler('Dieser Browser kann gerade kein 3D (WebGL) anzeigen.');
+  else if (e && e.target && e.target.tagName === 'SCRIPT') ladeFehler('Die 3D-Bibliothek lädt nicht. Bist du online? Dann Seite neu laden.');
+  else if (m) ladeFehler('Das hat nicht geklappt: ' + m);
+}, true);
 </script>
 <script type="importmap">
 { "imports": {
