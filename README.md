@@ -15,6 +15,7 @@ Ihr sitzt auf einer Lichtung fest, umgeben von 13 Meter hohen Mauern. Am Tag sam
 - **Tag:** Holz hacken, Stein brechen, Fasern schneiden, Rüben anbauen. An der Werkbank entstehen Fackeln, Speere, Verbände, Klapperdosen, Laufschuhe und ein großer Rucksack. Fünf Bauten: Schlafhütte, zweites Beet, Steinofen, Wachturm, Schmiede.
 - **Labyrinth:** 39 × 39 Felder in acht Sektoren, jeder mit eigenem Zeichen. Beim Laufen zeichnest du automatisch eine Karte, am Kartentisch klebst du deine Blätter ein.
 - **Nacht:** Mauern verschieben sich, ein Sektor bekommt ganz neue Gänge. Die Klirrer, rostige Uhrwerk-Spinnen, hören dich rennen und sehen dein Licht. Im blühenden Efeu bist du sicher, solange dich keiner hineinschlüpfen sieht.
+- **Fallen:** Stachelplatten (schleichen oder sprinten), Pendelklingen (Timing), Fallgruben unter hellen, gesprungenen Platten (am Rand vorbei) und Klingeldraht, der Klirrer anlockt (kappen). Klirrer auf der Jagd laufen selbst hinein. Mit Fangeisen von der Werkbank legt ihr eigene Fallen aus.
 - **Ausbruch:** Jede Nacht wandert ein anderer Sektor, immer in derselben Reihenfolge von fünf Zeichen. Wer dieses Muster kennt, die drei Hebel umgelegt und das letzte Tor gefunden hat, gibt es am Pult ein und muss 50 Sekunden durchhalten.
 
 Wer allein spielt, bekommt Mira und Tamo als Helfer im Hain.
@@ -40,7 +41,10 @@ Automatisch alle 25 Sekunden und bei jedem Tag- und Nachtwechsel, im Browser (In
 | Zustechen | Speer-Knopf | Linksklick oder F |
 | Fackel, Kreidepfeil | eigene Knöpfe | Q, K |
 | Verband, Klapperdose | eigene Knöpfe | H, G |
+| Fangeisen auslegen | eigener Knopf | T |
 | Karte | Minikarte antippen | M |
+
+![In der Fallgrube](bilder/grube.jpg)
 
 ![Im Efeu versteckt](bilder/versteck.jpg)
 
