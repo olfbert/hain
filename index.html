@@ -297,7 +297,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const VERSION = '1.2', NETV = 2;
+const VERSION = '1.2.1', NETV = 2;
 const $ = (s) => document.querySelector(s);
 const PI = Math.PI, TAU = PI * 2;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -1936,9 +1936,14 @@ const P_ = (key) => W.players[key];
 function newWorld(name, opts) {
   return { v: 1, id: uid(10), name, code: raumCode(), seed: (Math.random() * 4e9) >>> 0, opts, day: 1, night: 0, phase: 'day', t: 12, play: 0, shifts: [0, 0, 0, 0, 0, 0, 0, 0], moves: [], store: { holz: 2, stein: 0, faser: 1, essen: 4, metall: 0 }, nodes: {}, beds: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], built: {}, map: Array(8).fill('.'.repeat(169)), known: [0, 0, 0, 0, 0], seen: {}, read: {}, taken: {}, bags: [], chalk: [], fallen: {}, eisen: [], final: null, won: 0, stats: { kills: 0, faints: 0, cells: 0, wood: 0 }, players: {}, saved: Date.now() };
 }
+// Wer außerhalb der Außenmauer (oder ohne gültige Position) gespeichert ist, kommt an seinen Schlafplatz
+const ausserhalb = (x, z) => typeof x !== 'number' || typeof z !== 'number' || !isFinite(x) || !isFinite(z) || Math.abs(x) > HALF - .4 || Math.abs(z) > HALF - .4;
+const bettPos = (key) => { const b = BETTEN[Math.max(0, Object.keys(W.players).indexOf(key)) % BETTEN.length]; return [b[0] + 1.3, b[1]]; };
+function heimholen(p) { [p.x, p.z] = bettPos(p.key); p.esc = 0; p.down = 0; }
 function ensurePlayer(key, info) {
   let p = W.players[key];
   if (!p) { const b = BETTEN[Object.keys(W.players).length % BETTEN.length]; p = W.players[key] = { key, hp: 100, hun: 100, w: null, wh: 0, torch: 1, burn: 0, lit: 0, band: 0, dose: 0, shoes: 0, pack: 0, rest: 0, bag: {}, fresh: {}, x: b[0] + 1.3, z: b[1], down: 0 }; }
+  if (ausserhalb(p.x, p.z) && W.phase !== 'ende') heimholen(p);
   Object.assign(p, info); p.on = 1; touch('players'); return p;
 }
 const bagSize = (p) => Object.values(p.bag).reduce((a, b) => a + b, 0), bagMax = (p) => p.pack ? 24 : 12;
@@ -2008,6 +2013,7 @@ function doAct(key, a) {
     case 'revive': { const q = P_(a.key), o = RT.get(a.key); if (!q || !(q.down > 0) || !o || dist2(o.x, o.z, r.x, r.z) > 4) return; q.down = 0; q.hp = 40; meDirty(a.key); touch('players'); fx('revive', { key: a.key, x: o.x, z: o.z }); say(`${p.name} hat ${q.name} aufgeholfen.`, 'good'); return; }
     case 'code': return tryCode(key, a.c);
     case 'frei': if (W.final && W.final.open) { p.esc = 1; touch('players'); if (!W.final.cd) { W.final.cd = 25; touch('final'); } say(`${p.name} ist frei!`, 'good'); } return;
+    case 'verirrt': if (W.phase === 'ende' || W.won) return; p.esc = 0; touch('players'); toBed(key); say('Du bist zurück im Hain.', 'good', key); return;
     case 'weiter': if (!W.won) return; W.won = 0; W.final = null; W.gone = 1; for (const q of Object.values(W.players)) q.esc = 0; W.phase = 'day'; W.t = 5; W.day++; regrow(); MON = []; touch('won', 'final', 'phase', 'day', 'players', 'nodes'); worldChanged(true); for (const k of RT.keys()) toBed(k); return;
   }
 }
@@ -2080,7 +2086,7 @@ function hurt(key, dmg, m) {
   const p = P_(key), r = RT.get(key); if (!p || p.down > 0 || W.won) return; p.hp -= dmg; meDirty(key); fx('aua', { x: m.x, z: m.z, d: dmg }, key); if (r && r.fl & F.VERSTECKT) fx('raus', {}, key); fx(m.fx || 'biss', { x: m.x, z: m.z });
   if (p.hp <= 0) { p.hp = 0; const help = online().some((q) => q.key !== key && !q.down); p.down = help ? 45 : 3.2; p.lit = 0; touch('players'); meDirty(key); W.stats.faints++; fx('unten', { key, n: p.name, help }); for (const q of MON) if (q.tgt === key) { q.tgt = null; q.st = 'lauf'; } }
 }
-function toBed(key) { const i = Math.max(0, Object.keys(W.players).indexOf(key)) % BETTEN.length, b = BETTEN[i], x = b[0] + 1.3, z = b[1]; const r = RT.get(key); if (r) { r.x = x; r.z = z; } fx('tp', { x, z }, key); }
+function toBed(key) { const [x, z] = bettPos(key); const r = RT.get(key); if (r) { r.x = x; r.z = z; } fx('tp', { x, z }, key); }
 function faint(p, r, ps) {                     // ohnmächtig: im Hain aufwachen, Rucksack bleibt liegen
   p.down = 0; p.hp = 55; p.hun = Math.max(p.hun, 35); if (bagSize(p)) { W.bags.push({ id: 'b' + uid(6), k: 'beutel', x: r2(r.x), z: r2(r.z), it: p.bag }); p.bag = {}; touch('bags'); } touch('players'); meDirty(p.key); toBed(p.key);
   if (W.phase === 'ende' && !ps.some((q) => q !== p && !q.down && !q.esc && RT.get(q.key) && !inHain(RT.get(q.key).x, RT.get(q.key).z))) { W.final = null; W.phase = 'day'; W.t = dayLen() * .35; MON = []; touch('final', 'phase'); worldChanged(false); say('Zurückgeschlagen. Das Tor hat sich wieder geschlossen – versucht es noch einmal.', 'bad'); return; }
@@ -2401,6 +2407,7 @@ function goalText() {
   if (out && rem < 60) return ['Zurück in den Hain!', ME.home != null ? `Nächstes Tor: etwa ${ME.home} m Weg.` : ''];
   if (Object.keys(fresh).length && !out) return ['Karte zusammensetzen', 'Kleb deine Blätter am Kartentisch ein.'];
   const n = W.known.filter(Boolean).length, h = hebelN(); if (W.day === 1 && !W.stats.cells && !Object.keys(fresh).length) { if (W.stats.wood < 5 && W.store.holz < 6) return ['Hack Holz', 'Tritt an einen Baum und halte den großen Knopf.']; if (p.torch < 2 && !p.w) return ['Rüste dich aus', 'An der Werkbank: eine Fackel oder ein Speer.']; return ['Ins Labyrinth', 'Lauf durch eines der vier Tore. Du kartierst von selbst.']; }
+  if (W.gone && n === 5 && h === 3) return ['Ausgebrochen', 'Noch ein Run? Das Pult am letzten Tor steht bereit.'];
   if (n === 5 && h === 3) return W.seen.exit ? ['Der finale Run', 'Speere und Fackeln einpacken, dann ans Pult beim letzten Tor.'] : ['Findet das letzte Tor', 'Es liegt in der Außenmauer.'];
   return ['Findet den Ausgang', `Muster ${n}/5 · Hebel ${h}/3 · Tor ${W.seen.exit ? 'gefunden' : 'gesucht'}`];
 }
@@ -2504,7 +2511,7 @@ function stepMe(dt) {
   let sp = 0; ME.sneak = mag > .08 && mag < .55 ? 1 : 0; if (mag > .08 && !busy) { if (mag > 1.2 && !ME.tired && ME.stam > 0) { sp = 7.3; ME.stam -= dt * 10.5; if (ME.stam <= 0) ME.tired = 1; } else sp = mag < .55 ? 1.9 : lerp(3.6, 4.8, smooth(.55, .95, mag)); } if (sp < 7) ME.stam = Math.min(ME.stMax, ME.stam + dt * (sp > 3 ? 7 : 15)); if (ME.stam > 24) ME.tired = 0;
   const fx_ = Math.sin(cy), fz = Math.cos(cy), l = mag || 1; let vx = 0, vz = 0; if (sp) { vx = (fx_ * jy - fz * jx) / l * sp; vz = (fz * jy + fx_ * jx) / l * sp; } ME.vx = damp(ME.vx || 0, vx, sp ? 13 : 18, dt); ME.vz = damp(ME.vz || 0, vz, sp ? 13 : 18, dt);
   const ox = ME.x, oz = ME.z; ME.x += ME.vx * dt; ME.z += ME.vz * dt;
-  if (ME.hidden) { ME.x = damp(ME.x, ME.hidden.x, 9, dt); ME.z = damp(ME.z, ME.hidden.z, 9, dt); ME.yaw = dampA(ME.yaw, ME.hidden.ry, 9, dt); ME.vx = ME.vz = 0; } else if (ME.sleep) { ME.x = damp(ME.x, ME.sleep.x, 6, dt); ME.z = damp(ME.z, ME.sleep.z, 6, dt); ME.yaw = dampA(ME.yaw, ME.sleep.r || 0, 8, dt); } else if (ME.pit) { /* Grube begrenzt die Bewegung in stepFallMe */ } else if (!p.esc) { collide(ME, .42); if (!inGrid(cellOf(ME.x), cellOf(ME.z))) { const q = GEO.exit, e = edgePos(q.e), o = (ME.x - e.x) * DX[q.d] + (ME.z - e.z) * DZ[q.d]; if (exitOpen > .5 && o > 2.2 && !ME.freiT) { ME.freiT = 1; act({ k: 'frei' }); } } } else { const e = edgePos(GEO.exit.e), d = GEO.exit.d; ME.x = clamp(ME.x, e.x - (DX[d] ? 18 : 3), e.x + (DX[d] ? 18 : 3)); ME.z = clamp(ME.z, e.z - (DZ[d] ? 18 : 3), e.z + (DZ[d] ? 18 : 3)); }
+  if (ME.hidden) { ME.x = damp(ME.x, ME.hidden.x, 9, dt); ME.z = damp(ME.z, ME.hidden.z, 9, dt); ME.yaw = dampA(ME.yaw, ME.hidden.ry, 9, dt); ME.vx = ME.vz = 0; } else if (ME.sleep) { ME.x = damp(ME.x, ME.sleep.x, 6, dt); ME.z = damp(ME.z, ME.sleep.z, 6, dt); ME.yaw = dampA(ME.yaw, ME.sleep.r || 0, 8, dt); } else if (ME.pit) { /* Grube begrenzt die Bewegung in stepFallMe */ } else if (!(p.esc && (W.phase === 'ende' || W.won))) { collide(ME, .42); if (!inGrid(cellOf(ME.x), cellOf(ME.z))) { const q = GEO.exit, e = edgePos(q.e), o = (ME.x - e.x) * DX[q.d] + (ME.z - e.z) * DZ[q.d]; if (exitOpen > .5 && o > 2.2 && !ME.freiT) { ME.freiT = 1; act({ k: 'frei' }); } else if (W.phase !== 'ende' && !W.won && !(ME.verT > U.time.value)) { ME.verT = U.time.value + 2; act({ k: 'verirrt' }); } } } else { const e = edgePos(GEO.exit.e), d = GEO.exit.d; ME.x = clamp(ME.x, e.x - (DX[d] ? 18 : 3), e.x + (DX[d] ? 18 : 3)); ME.z = clamp(ME.z, e.z - (DZ[d] ? 18 : 3), e.z + (DZ[d] ? 18 : 3)); }
   ME.speed = dt > 0 ? Math.min(8, dist2(ox, oz, ME.x, ME.z) / dt) : 0; if (ME.hidden || ME.sleep) ME.speed = 0; if (sp && Math.hypot(ME.vx, ME.vz) > .3) ME.yaw = dampA(ME.yaw, Math.atan2(ME.vx, ME.vz), 11, dt); ME.noise = damp(ME.noise || 0, ME.speed < .4 ? 0 : ME.sneak ? 3 : ME.speed > 5.6 ? 21 : 11, 9, dt); ME.sp = ME.speed;
   // Kamera dreht beim Laufen sanft mit
   lookIdle += dt; if (inp.jid != null && mag > .3 && !ME.hidden) cy -= clamp(jx, -1, 1) * dt * 1.55 * (lookIdle > .25 ? 1 : .25);
@@ -2608,7 +2615,7 @@ function showHud(on) { $('#hud').classList.toggle('hidden', !on); $('#title').cl
 function loadWorld(w) { w.fallen ||= {}; w.eisen ||= []; W = w; if (!GEO || GEO.seed !== w.seed) buildWorld(w.seed); else GEO.seed = w.seed; W = w; computeWalls(GEO, W.shifts, W.phase === 'night'); resetSync(); snapWalls(); lootCache.key = ''; pergTex && 0; syncWorld(); }
 function enterWorld(w, guest, neu) {
   if (!guest && NET.mode !== 'solo') NET.leave(); isHost = !guest; if (panel) { panel = null; $('#panel').classList.add('hidden'); } titleOn = false; paused = false; w = guest ? w : JSON.parse(JSON.stringify(w)); delete w.title; MON = []; lures = []; RT.clear(); for (const f of FIG.values()) f.dispose(); FIG.clear(); schar.clear(); HUD.last = {};
-  loadWorld(w); let p; if (guest) { p = P_(CFG.key); if (ME && ME.gast === NET.code && !inHain(ME.x, ME.z)) { p.x = ME.x; p.z = ME.z; } } else { for (const q of Object.values(W.players)) q.on = 0; p = ensurePlayer(CFG.key, { name: CFG.name || 'Läufer', col: CFG.col, look: CFG.look }); if (p.down > 0) p.down = 0; if (W.phase === 'ende') { W.phase = 'day'; W.t = dayLen() * .35; W.final = null; worldChanged(true); } if (W.won) { W.won = 0; W.gone = 1; } W.skip = 0; }
+  loadWorld(w); let p; if (guest) { p = P_(CFG.key); if (ME && ME.gast === NET.code && !inHain(ME.x, ME.z)) { p.x = ME.x; p.z = ME.z; } } else { let zurueck = false; for (const q of Object.values(W.players)) { q.on = 0; if (W.won || q.esc || ausserhalb(q.x, q.z)) { if (q.key === CFG.key) zurueck = true; heimholen(q); } } if (zurueck) setTimeout(() => toast(W.gone ? 'Den Ausbruch hast du geschafft. Du bist zurück im Hain.' : 'Du bist zurück im Hain.', 'good'), 900); p = ensurePlayer(CFG.key, { name: CFG.name || 'Läufer', col: CFG.col, look: CFG.look }); if (p.down > 0) p.down = 0; if (W.phase === 'ende') { W.phase = 'day'; W.t = dayLen() * .35; W.final = null; worldChanged(true); } if (W.won) { W.won = 0; W.gone = 1; } W.skip = 0; }
   ME = { x: p.x, z: p.z, yaw: PI, a: 0, fl: 0, noise: 0, speed: 0, gast: guest ? NET.code : '' }; collide(ME, .42); ME.wasOut = !inHain(ME.x, ME.z); RT.set(CFG.key, ME); fresh = (!guest && p.fresh) || (guest && fresh && Object.keys(fresh).length && NET.tries ? fresh : p.fresh) || {}; cy = Math.atan2(-ME.x, -ME.z) || PI; cp = .16; camD = 4;
   if (!guest) { const D = DIFF[W.opts.diff]; if (W.phase === 'night') { const n = Math.min(MAXK - 3, D.n + Math.floor(W.day / 2)); for (let k = 0; k < n; k++) spawnMon(null, 6, 99, 'lauf'); } else husks(); stFlags = { g: 0 }; }
   showHud(true); $('#joyTip').classList.toggle('hidden', !!LS.get('tip', 0)); LS.set('tip', 1); fade(false); if (neu) { banner('Der Hain', 'Wie du hierhergekommen bist, weißt du nicht mehr.', 5); saveGame(); } else banner(W.phase === 'night' ? 'Nacht ' + W.night : 'Tag ' + W.day, esc(W.name)); dirty.clear(); if (guest) { touch(); $('#net').textContent = ''; }
